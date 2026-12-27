@@ -46,6 +46,16 @@ uv run pytest
 
 Read secrets only from environment variables. Never commit `.env` files.
 
+Database commands, from `apps/api`:
+
+```bash
+uv run alembic upgrade head
+uv run alembic downgrade base
+uv run python -m ielts_api.seed
+```
+
+`DATABASE_URL` must come from the environment. Document placeholders in `.env.example` only.
+
 ## Required gates
 
 Every change must pass these gates before a pull request is ready:
@@ -59,7 +69,7 @@ Every change must pass these gates before a pull request is ready:
 **API (`apps/api`)**
 
 - `uv run ruff check .`
-- `uv run pytest`
+- `uv run pytest` (database tests need `DATABASE_URL`)
 
 Also regenerate OpenAPI types and confirm they are current:
 
@@ -80,6 +90,7 @@ GitHub Actions CI runs the same gates on pull requests and on pushes to `main`, 
 - Do not mix unrelated schema changes in one revision.
 - Include a downgrade path unless a change is explicitly irreversible, and document why.
 - Do not define models or run migrations until the issue that owns the schema asks for them.
+- Keep Listening audio and Speaking recording references in JSONB (`payload`, `answers`, `media_refs`) so Phase 2 does not need a breaking migration.
 
 ## UI guidelines
 

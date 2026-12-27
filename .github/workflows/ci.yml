@@ -30,6 +30,23 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ielts
+          POSTGRES_PASSWORD: ielts
+          POSTGRES_DB: ielts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+psycopg://ielts:ielts@localhost:5432/ielts
+      IELTS_REQUIRE_DB: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
@@ -38,6 +55,11 @@ jobs:
           working-directory: apps/api
       - run: uv sync --frozen
       - run: uv run ruff check .
+      - run: uv run alembic upgrade head
+      - run: uv run alembic downgrade base
+      - run: uv run alembic upgrade head
+      - run: uv run python -m ielts_api.seed
+      - run: uv run python -m ielts_api.seed
       - run: uv run pytest
 
   schema-types:
