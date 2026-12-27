@@ -3,7 +3,9 @@ import { Link, Navigate, useParams } from 'react-router'
 import {
   autosaveAttempt,
   getAttempt,
+  pauseAttempt,
   readingContentFromAttempt,
+  resumeAttempt,
   submitAttempt,
 } from '../api/reading.ts'
 import { clearDraft, lastAttemptStorageKey } from '../reading/draftStorage.ts'
@@ -85,6 +87,12 @@ export function ReadingExamPage() {
       onAutosave={async (answers) => {
         await autosaveAttempt(attemptId, answers)
       }}
+      onPause={async () => {
+        await pauseAttempt(attemptId)
+      }}
+      onResume={async () => {
+        await resumeAttempt(attemptId)
+      }}
       onSubmit={async (answers) => {
         const submitted = await submitAttempt(attemptId, answers)
         clearDraft(attemptId)
@@ -98,6 +106,9 @@ export function ReadingExamPage() {
       }}
       reading={reading}
       startedAt={attempt.started_at}
+      timerPaused={attempt.timer_paused}
+      timerPausedMs={attempt.timer_paused_ms}
+      timerPauseStartedAt={attempt.timer_pause_started_at}
       title={attempt.test?.title ?? 'Reading test'}
     />
   )

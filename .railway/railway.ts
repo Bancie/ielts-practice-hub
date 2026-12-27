@@ -37,6 +37,10 @@ export default defineRailway(() => {
       AWS_ENDPOINT_URL_S3: preserve(),
       AWS_REGION: preserve(),
       NEON_STORAGE_BUCKET: preserve(),
+      TOGGL_API_TOKEN: preserve(),
+      TOGGL_ORGANIZATION_ID: preserve(),
+      TOGGL_WORKSPACE_ID: preserve(),
+      TOGGL_PROJECT_ID: preserve(),
       RAILPACK_PYTHON_VERSION: "3.12",
     },
   });

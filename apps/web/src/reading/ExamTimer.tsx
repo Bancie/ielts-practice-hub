@@ -4,19 +4,34 @@ import { formatTimer, remainingSeconds } from './readingModel.ts'
 type ExamTimerProps = {
   startedAt: string
   durationSec: number
+  paused?: boolean
+  pausedMs?: number
+  pauseStartedAt?: string | null
   onExpire?: () => void
 }
 
-export function ExamTimer({ startedAt, durationSec, onExpire }: ExamTimerProps) {
+export function ExamTimer({
+  startedAt,
+  durationSec,
+  paused = false,
+  pausedMs = 0,
+  pauseStartedAt = null,
+  onExpire,
+}: ExamTimerProps) {
   const [now, setNow] = useState(() => Date.now())
-  const remaining = remainingSeconds(startedAt, durationSec, now)
+  const frozenAt = paused && pauseStartedAt ? Date.parse(pauseStartedAt) : now
+  const current = Number.isNaN(frozenAt) ? now : frozenAt
+  const remaining = remainingSeconds(startedAt, durationSec, current, pausedMs)
 
   useEffect(() => {
+    if (paused) {
+      return
+    }
     const timer = window.setInterval(() => {
       setNow(Date.now())
     }, 250)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [paused])
 
   useEffect(() => {
     if (remaining === 0) {

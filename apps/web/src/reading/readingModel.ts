@@ -167,12 +167,13 @@ export function remainingSeconds(
   startedAt: string,
   durationSec: number,
   now = Date.now(),
+  pausedMs = 0,
 ): number {
   const started = Date.parse(startedAt)
   if (Number.isNaN(started)) {
     return durationSec
   }
-  const elapsed = Math.floor((now - started) / 1000)
+  const elapsed = Math.floor((now - started - pausedMs) / 1000)
   return Math.max(0, durationSec - elapsed)
 }
 

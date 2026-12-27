@@ -19,10 +19,19 @@ from ielts_api.schema.enums import Skill
 from ielts_api.schema.validator import validate_test_document
 from ielts_api.speaking import SpeakingAnswerError, validate_speaking_answers
 from ielts_api.storage import MediaStorage, get_optional_media_storage, validate_saved_media
+from ielts_api.study_timer import (
+    pause_study_timer,
+    resume_study_timer,
+    start_study_timer,
+    stop_study_timer,
+    timer_pause_state,
+)
+from ielts_api.toggl import TogglApiError, TogglTimerClient, get_optional_toggl_client
 
 router = APIRouter(tags=["attempts"])
 DbSession = Annotated[Session, Depends(get_db)]
 OptionalMediaStorage = Annotated[MediaStorage | None, Depends(get_optional_media_storage)]
+OptionalTogglClient = Annotated[TogglTimerClient | None, Depends(get_optional_toggl_client)]
 SUPPORTED_SKILLS = {Skill.LISTENING, Skill.READING, Skill.SPEAKING, Skill.WRITING}
 
 
@@ -32,10 +41,23 @@ def _as_float(value: Decimal | None) -> float | None:
     return float(value)
 
 
-def serialize_attempt(attempt: Attempt, *, include_test: bool = True) -> AttemptRecord:
+def serialize_attempt(
+    attempt: Attempt,
+    *,
+    include_test: bool = True,
+    session: Session | None = None,
+) -> AttemptRecord:
     test_record = None
     if include_test and attempt.test is not None:
         test_record = serialize_test(attempt.test, include_keys=False)
+    timer_paused = False
+    timer_paused_ms = 0
+    timer_pause_started_at = None
+    if session is not None:
+        timer_paused, timer_paused_ms, timer_pause_started_at = timer_pause_state(
+            session,
+            attempt.id,
+        )
     return AttemptRecord(
         id=attempt.id,
         test_id=attempt.test_id,
@@ -49,6 +71,9 @@ def serialize_attempt(attempt: Attempt, *, include_test: bool = True) -> Attempt
         submitted_at=attempt.submitted_at,
         reviewed_at=attempt.reviewed_at,
         updated_at=attempt.updated_at,
+        timer_paused=timer_paused,
+        timer_paused_ms=timer_paused_ms,
+        timer_pause_started_at=timer_pause_started_at,
         test=test_record,
     )
 
@@ -106,7 +131,11 @@ def _validate_answers(
     response_model=AttemptRecord,
     status_code=status.HTTP_201_CREATED,
 )
-def create_attempt(test_id: UUID, session: DbSession) -> AttemptRecord:
+def create_attempt(
+    test_id: UUID,
+    session: DbSession,
+    toggl: OptionalTogglClient,
+) -> AttemptRecord:
     test = session.get(Test, test_id)
     if test is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Test not found")
@@ -129,15 +158,16 @@ def create_attempt(test_id: UUID, session: DbSession) -> AttemptRecord:
     )
     session.add(attempt)
     session.flush()
+    start_study_timer(session, attempt, test, toggl)
     session.refresh(attempt)
     attempt.test = test
-    return serialize_attempt(attempt)
+    return serialize_attempt(attempt, session=session)
 
 
 @router.get("/attempts/{attempt_id}", response_model=AttemptRecord)
 def get_attempt(attempt_id: UUID, session: DbSession) -> AttemptRecord:
     attempt = _get_attempt(session, attempt_id)
-    return serialize_attempt(attempt)
+    return serialize_attempt(attempt, session=session)
 
 
 @router.patch("/attempts/{attempt_id}", response_model=AttemptRecord)
@@ -163,7 +193,48 @@ def autosave_attempt(
         attempt.media_refs = payload.media_refs
     session.flush()
     session.refresh(attempt)
-    return serialize_attempt(attempt)
+    return serialize_attempt(attempt, session=session)
+
+
+@router.post("/attempts/{attempt_id}/pause", response_model=AttemptRecord)
+def pause_attempt(
+    attempt_id: UUID,
+    session: DbSession,
+    toggl: OptionalTogglClient,
+) -> AttemptRecord:
+    attempt = _get_attempt(session, attempt_id)
+    _require_in_progress(attempt)
+    try:
+        pause_study_timer(session, attempt, toggl)
+    except TogglApiError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to stop the study timer",
+        ) from exc
+    session.refresh(attempt)
+    return serialize_attempt(attempt, session=session)
+
+
+@router.post("/attempts/{attempt_id}/resume", response_model=AttemptRecord)
+def resume_attempt(
+    attempt_id: UUID,
+    session: DbSession,
+    toggl: OptionalTogglClient,
+) -> AttemptRecord:
+    attempt = _get_attempt(session, attempt_id)
+    _require_in_progress(attempt)
+    test = attempt.test
+    if test is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Test not found")
+    try:
+        resume_study_timer(session, attempt, test, toggl)
+    except TogglApiError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to start the study timer",
+        ) from exc
+    session.refresh(attempt)
+    return serialize_attempt(attempt, session=session)
 
 
 @router.post("/attempts/{attempt_id}/submit", response_model=AttemptRecord)
@@ -171,6 +242,7 @@ def submit_attempt(
     attempt_id: UUID,
     session: DbSession,
     storage: OptionalMediaStorage,
+    toggl: OptionalTogglClient,
     payload: AttemptSubmitRequest | None = None,
 ) -> AttemptRecord:
     attempt = _get_attempt(session, attempt_id)
@@ -221,6 +293,7 @@ def submit_attempt(
         attempt.raw_score = None
         attempt.band_score = None
 
+    stop_study_timer(session, attempt, toggl)
     session.flush()
     session.refresh(attempt)
-    return serialize_attempt(attempt)
+    return serialize_attempt(attempt, session=session)

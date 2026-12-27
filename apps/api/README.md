@@ -9,7 +9,7 @@ uv run ruff check .
 uv run pytest
 ```
 
-Set `DATABASE_URL` from the environment before migrations, seeding, or database tests. Set `AUTH_SECRET` and `CORS_ORIGINS` before starting the API. `AUTH_PASSWORD_HASH` is optional: leave it empty to disable password login. Set `GOOGLE_CLIENT_ID` and `ALLOWED_EMAILS` together to enable Google Sign-In. Set `BOT_API_TOKEN` if the English Coach bot should call attempts and reviews routes with a static Bearer token. See the repository `.env.example`. Do not commit real secrets or connection strings.
+Set `DATABASE_URL` from the environment before migrations, seeding, or database tests. Set `AUTH_SECRET` and `CORS_ORIGINS` before starting the API. `AUTH_PASSWORD_HASH` is optional: leave it empty to disable password login. Set `GOOGLE_CLIENT_ID` and `ALLOWED_EMAILS` together to enable Google Sign-In. Set `BOT_API_TOKEN` if the English Coach bot should call attempts and reviews routes with a static Bearer token. Set `TOGGL_API_TOKEN` to log study time in Toggl Focus; the token stays on the server. See the repository `.env.example`. Do not commit real secrets or connection strings.
 
 ```bash
 uv run python -m ielts_api.hash_password
@@ -44,9 +44,10 @@ All other routes, including `/schema/v1`, require `Authorization: Bearer <token>
 - `POST /tests/{id}/publish` moves a draft to `published` after re-validating the stored payload.
 - `GET /tests` lists published tests. Pass `status=all` to include drafts.
 - `GET /tests/{id}` hides answer keys on published tests unless `include_keys=true`.
-- `POST /tests/{id}/attempts` starts a Listening, Reading, Writing, or Speaking attempt.
+- `POST /tests/{id}/attempts` starts a Listening, Reading, Writing, or Speaking attempt. When `TOGGL_API_TOKEN` is set, the API starts a Toggl Focus entry on project IELTS (`6241356`) with description prefix `L`, `R`, `W`, or `S` plus the test title, and stores `toggl_entry_id` in `sync_refs`.
 - `PATCH /attempts/{id}` replaces the draft answers JSON. Reload with `GET /attempts/{id}`. Speaking answers store compressed recording `storage_key` values for Parts 1 to 3.
-- `POST /attempts/{id}/submit` auto-grades Listening and Reading out of 40 and leaves Writing and Speaking `submitted` for bot review. Speaking submit requires a recording for every prompt.
+- `POST /attempts/{id}/pause` stops the running study timer. `POST /attempts/{id}/resume` starts a new Toggl entry. Paused time is not logged.
+- `POST /attempts/{id}/submit` auto-grades Listening and Reading out of 40 and leaves Writing and Speaking `submitted` for bot review. Speaking submit requires a recording for every prompt. Submit also stops the study timer.
 - `POST /attempts/{id}/review` creates a bot review and weakness links, then marks the attempt `reviewed`. `PUT` upserts the same review. Reads: `GET /attempts/{id}/review`, `GET /reviews`, `GET /reviews/{id}`, `GET /weakness-links`.
 
 ## Media storage

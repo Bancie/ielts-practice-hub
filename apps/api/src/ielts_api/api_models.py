@@ -87,6 +87,9 @@ class AttemptRecord(ApiModel):
     submitted_at: datetime | None
     reviewed_at: datetime | None
     updated_at: datetime
+    timer_paused: bool = False
+    timer_paused_ms: int = 0
+    timer_pause_started_at: datetime | None = None
     test: TestRecord | None = None
 
 

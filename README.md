@@ -38,9 +38,10 @@ Listening, Reading, Writing, and Speaking practice uses authenticated test and a
 
 - `GET/POST /tests`, `GET/PUT/PATCH/DELETE /tests/{id}` for draft and published tests. `GET /tests` returns published tests only unless `status=draft` or `status=all`.
 - `POST /tests/import` validates normalized schema v1 JSON and stores a `draft`. Invalid JSON returns field-level errors. `POST /tests/{id}/publish` moves a draft to `published`.
-- `POST /tests/{id}/attempts` starts an attempt on a published Listening, Reading, Writing, or Speaking test.
+- `POST /tests/{id}/attempts` starts an attempt on a published Listening, Reading, Writing, or Speaking test and, when Toggl Focus is configured, starts a study timer on project IELTS with an `L`/`R`/`W`/`S` description prefix.
 - `PATCH /attempts/{id}` auto-saves draft answers. `GET /attempts/{id}` reloads the saved draft.
-- `POST /attempts/{id}/submit` grades Listening and Reading out of 40 with the official band tables and marks Writing and Speaking as `submitted` for later bot review.
+- `POST /attempts/{id}/pause` stops the Toggl timer so rest time is not logged. `POST /attempts/{id}/resume` starts a new study entry.
+- `POST /attempts/{id}/submit` grades Listening and Reading out of 40 with the official band tables and marks Writing and Speaking as `submitted` for later bot review. Submit also stops the study timer.
 - `POST/PUT /attempts/{id}/review` lets the bot save a review, mark the attempt `reviewed`, and store book + Unit weakness links. `GET /attempts/{id}/review`, `GET /reviews`, and `GET /weakness-links` return that feedback.
 - `GET /media/limits`, `POST /media/uploads`, and `POST /media/downloads` mint presigned URLs for Listening audio, Speaking recordings, and images. Store the returned `storage_key` on the test or attempt; do not persist the presigned URL.
 
@@ -73,6 +74,8 @@ Set these variables in Railway only. Never commit real values.
 - `AUTH_TOKEN_EXPIRE_MINUTES` — optional, default `720`.
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` — Neon Object Storage credentials for the production branch.
 - `NEON_STORAGE_BUCKET` — private bucket name, default `ielts-media`.
+- `TOGGL_API_TOKEN` — Toggl Focus API token. Keep this on the API service only.
+- `TOGGL_ORGANIZATION_ID`, `TOGGL_WORKSPACE_ID`, `TOGGL_PROJECT_ID` — Toggl Focus IDs. Project IELTS defaults to `6241356`.
 
 **Web (`web`)**
 

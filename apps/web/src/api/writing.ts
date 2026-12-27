@@ -5,7 +5,7 @@ import type {
   TestRecord,
   WritingContent,
 } from '../generated/schema.ts'
-import { autosaveAttempt, getAttempt, submitAttempt } from './reading.ts'
+import { autosaveAttempt, getAttempt, pauseAttempt, resumeAttempt, submitAttempt } from './reading.ts'
 
 async function readJson<T>(response: Response, fallback: string): Promise<T> {
   if (response.status === 401) {
@@ -36,4 +36,4 @@ export function writingContentFromAttempt(attempt: AttemptRecord): WritingConten
   return payload.writing
 }
 
-export { autosaveAttempt, getAttempt, submitAttempt }
+export { autosaveAttempt, getAttempt, pauseAttempt, resumeAttempt, submitAttempt }

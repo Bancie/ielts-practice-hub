@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SpeakingContent } from '../generated/schema.ts'
+import { StudyTimerPauseButton, StudyTimerPausedOverlay } from '../exam/StudyTimerControls.tsx'
+import { useStudyTimerPause } from '../exam/useStudyTimerPause.ts'
 import { ExamTimer } from '../reading/ExamTimer.tsx'
 import { formatTimer } from '../reading/readingModel.ts'
 import {
@@ -42,6 +44,11 @@ type SpeakingPlayerProps = {
   createRecorder?: () => Promise<RecorderSession>
   uploadClip?: (clip: RecordedClip) => Promise<UploadedRecording>
   preview?: boolean
+  timerPaused?: boolean
+  timerPausedMs?: number
+  timerPauseStartedAt?: string | null
+  onPause?: () => Promise<void>
+  onResume?: () => Promise<void>
 }
 
 function restoreDraft(
@@ -92,6 +99,11 @@ export function SpeakingPlayer({
   createRecorder = startBrowserRecording,
   uploadClip = uploadSpeakingRecording,
   preview = false,
+  timerPaused = false,
+  timerPausedMs = 0,
+  timerPauseStartedAt = null,
+  onPause,
+  onResume,
 }: SpeakingPlayerProps) {
   const [draft, setDraft] = useState<SpeakingDraft>(() =>
     restoreDraft(attemptId, initialAnswers, preview),
@@ -107,6 +119,14 @@ export function SpeakingPlayer({
   const [now, setNow] = useState(() => Date.now())
   const skipNextSave = useRef(true)
   const latestDraft = useRef(draft)
+  const studyTimer = useStudyTimerPause({
+    preview,
+    timerPaused,
+    timerPausedMs,
+    timerPauseStartedAt,
+    onPause,
+    onResume,
+  })
   const sessionRef = useRef<RecorderSession | null>(null)
   const stoppingRef = useRef(false)
   const startRecordingRef = useRef<() => Promise<void>>(async () => undefined)
@@ -163,7 +183,7 @@ export function SpeakingPlayer({
       skipNextSave.current = false
       return
     }
-    if (submitted) {
+    if (submitted || studyTimer.paused) {
       return
     }
     const handle = window.setTimeout(() => {
@@ -173,7 +193,7 @@ export function SpeakingPlayer({
         .catch(() => setSaveState('error'))
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(handle)
-  }, [draft, onAutosave, preview, submitted])
+  }, [draft, onAutosave, preview, submitted, studyTimer.paused])
 
   const part1Prompts = speaking.part1_prompts
   const part3Prompts = speaking.part3_discussion
@@ -399,7 +419,20 @@ export function SpeakingPlayer({
           >
             {formatTimer(partTimer)}
           </p>
-          <ExamTimer durationSec={durationSec} startedAt={startedAt} />
+          <ExamTimer
+            durationSec={durationSec}
+            pauseStartedAt={studyTimer.pauseStartedAt}
+            paused={studyTimer.paused}
+            pausedMs={studyTimer.pausedMs}
+            startedAt={startedAt}
+          />
+          {studyTimer.enabled ? (
+            <StudyTimerPauseButton
+              busy={studyTimer.busy}
+              onPause={() => void studyTimer.pause()}
+              paused={studyTimer.paused}
+            />
+          ) : null}
           {preview ? null : (
             <button
               className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
@@ -550,6 +583,13 @@ export function SpeakingPlayer({
           </div>
         ) : null}
       </section>
+
+      <StudyTimerPausedOverlay
+        busy={studyTimer.busy}
+        error={studyTimer.error}
+        onResume={() => void studyTimer.resume()}
+        paused={studyTimer.paused}
+      />
 
       {confirmOpen ? (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-neutral-900/20 px-6 backdrop-blur-sm">

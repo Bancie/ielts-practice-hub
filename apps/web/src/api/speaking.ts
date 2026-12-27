@@ -5,7 +5,7 @@ import type {
   TestListResponse,
   TestRecord,
 } from '../generated/schema.ts'
-import { getAttempt } from './reading.ts'
+import { getAttempt, pauseAttempt, resumeAttempt } from './reading.ts'
 import type { SpeakingSavePayload } from '../speaking/types.ts'
 
 async function readJson<T>(response: Response, fallback: string): Promise<T> {
@@ -61,4 +61,4 @@ export async function submitSpeakingAttempt(
   return readJson<AttemptRecord>(response, 'Unable to submit this attempt.')
 }
 
-export { getAttempt }
+export { getAttempt, pauseAttempt, resumeAttempt }

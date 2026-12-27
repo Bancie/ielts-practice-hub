@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from 'react-router'
 import {
   autosaveAttempt,
   getAttempt,
+  pauseAttempt,
+  resumeAttempt,
   submitAttempt,
   writingContentFromAttempt,
 } from '../api/writing.ts'
@@ -85,6 +87,12 @@ export function WritingExamPage() {
       onAutosave={async (answers) => {
         await autosaveAttempt(attemptId, answers)
       }}
+      onPause={async () => {
+        await pauseAttempt(attemptId)
+      }}
+      onResume={async () => {
+        await resumeAttempt(attemptId)
+      }}
       onSubmit={async (answers) => {
         const submitted = await submitAttempt(attemptId, answers)
         clearDraft(attemptId)
@@ -94,6 +102,9 @@ export function WritingExamPage() {
         return { status: submitted.status }
       }}
       startedAt={attempt.started_at}
+      timerPaused={attempt.timer_paused}
+      timerPausedMs={attempt.timer_paused_ms}
+      timerPauseStartedAt={attempt.timer_pause_started_at}
       title={attempt.test?.title ?? 'Writing test'}
       writing={writing}
     />
