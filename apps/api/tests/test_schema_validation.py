@@ -148,6 +148,24 @@ def test_reading_requires_three_passages(reading_valid: dict[str, Any]) -> None:
         validate_test_document(payload)
 
 
+def test_diagram_label_completion_requires_image_url(
+    reading_valid: dict[str, Any],
+) -> None:
+    payload = deepcopy(reading_valid)
+    group = payload["reading"]["passages"][2]["question_groups"][0]
+    group["type"] = "diagram_label_completion"
+    group["instruction"] = "Label the diagram. Write NO MORE THAN TWO WORDS."
+    group["word_limit"] = 2
+    with pytest.raises(SchemaValidationError, match="image_url"):
+        validate_test_document(payload)
+
+    group["image_url"] = "/sample-diagrams/reef-station.svg"
+    document = validate_test_document(payload)
+    assert document.reading is not None
+    diagram = document.reading.passages[2].question_groups[0]
+    assert diagram.image_url == "/sample-diagrams/reef-station.svg"
+
+
 def test_duplicate_question_numbers_are_rejected(
     listening_valid: dict[str, Any],
 ) -> None:

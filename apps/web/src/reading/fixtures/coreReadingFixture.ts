@@ -213,6 +213,69 @@ export const publicSampleReadingContent: ReadingContent = {
             },
           ],
         },
+        {
+          type: 'matching_information',
+          instruction: 'Which paragraph contains the following information?',
+          word_limit: null,
+          questions: [
+            {
+              number: 4,
+              prompt: 'A measurement taken before fish were counted.',
+              options: ['A', 'B', 'C'],
+              accepted_variants: [],
+            },
+          ],
+        },
+        {
+          type: 'matching_features',
+          instruction: 'Match each statement with the correct person, A-C.',
+          word_limit: null,
+          questions: [
+            {
+              number: 5,
+              prompt: 'Counted fish at each reef site.',
+              options: ['A Divers', 'B Librarians', 'C Drivers'],
+              accepted_variants: [],
+            },
+          ],
+        },
+        {
+          type: 'matching_sentence_endings',
+          instruction: 'Complete each sentence with the correct ending, A-C.',
+          word_limit: null,
+          questions: [
+            {
+              number: 6,
+              prompt: 'The survey helped researchers',
+              options: [
+                'A compare healthy and damaged coral.',
+                'B open a night train route.',
+                'C plant vegetables in spring.',
+              ],
+              accepted_variants: [],
+            },
+          ],
+        },
+        {
+          type: 'diagram_label_completion',
+          instruction: 'Label the diagram. Write NO MORE THAN TWO WORDS.',
+          word_limit: 2,
+          image_url: '/sample-diagrams/reef-station.svg',
+          questions: [
+            {
+              number: 7,
+              prompt: 'The ______ above the station.',
+              options: null,
+              accepted_variants: [],
+            },
+            {
+              number: 8,
+              prompt: 'The marker ______ on the survey line.',
+              options: null,
+              accepted_variants: [],
+            },
+          ],
+        },
       ],
     },
   ],

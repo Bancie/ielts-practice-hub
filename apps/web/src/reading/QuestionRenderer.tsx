@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import type { components } from '../generated/openapi.d.ts'
 import type { Question } from '../generated/schema.ts'
+import { DiagramLabelQuestion } from './DiagramLabelQuestion.tsx'
+import { MatchingQuestion } from './MatchingQuestion.tsx'
 import {
   defaultChoiceOptions,
   isCoreQuestionType,
+  isDiagramQuestionType,
+  isMatchingQuestionType,
   isMultipleAnswerChoice,
 } from './readingModel.ts'
 import type { AnswerValue } from './types.ts'
@@ -15,6 +19,7 @@ type QuestionRendererProps = {
   question: Question
   value: AnswerValue | undefined
   onChange: (value: AnswerValue) => void
+  showDiagramImage?: boolean
 }
 
 export function QuestionRenderer({
@@ -22,9 +27,33 @@ export function QuestionRenderer({
   question,
   value,
   onChange,
+  showDiagramImage = true,
 }: QuestionRendererProps) {
   const options = defaultChoiceOptions(group.type, question.options)
   const questionLabel = `Question ${question.number}`
+
+  if (isMatchingQuestionType(group.type)) {
+    return (
+      <MatchingQuestion
+        group={group}
+        onChange={onChange}
+        question={question}
+        value={value}
+      />
+    )
+  }
+
+  if (isDiagramQuestionType(group.type)) {
+    return (
+      <DiagramLabelQuestion
+        group={group}
+        onChange={onChange}
+        question={question}
+        showImage={showDiagramImage}
+        value={value}
+      />
+    )
+  }
 
   if (!isCoreQuestionType(group.type)) {
     return (

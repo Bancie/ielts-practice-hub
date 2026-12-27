@@ -316,6 +316,8 @@ export interface components {
         };
         /** ReadingQuestionGroup */
         ReadingQuestionGroup: {
+            /** Image Url */
+            image_url?: string | null;
             /** Instruction */
             instruction: string;
             /** Questions */
