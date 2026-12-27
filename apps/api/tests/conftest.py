@@ -10,10 +10,12 @@ import bcrypt
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from ielts_api.db.session import get_database_url
+from ielts_api.main import app
 
 FIXTURES = Path(__file__).parent / "fixtures"
 API_ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +85,11 @@ def db_engine() -> Iterator[Engine]:
 def db_session(db_engine: Engine) -> Iterator[Session]:
     connection = db_engine.connect()
     transaction = connection.begin()
-    session = sessionmaker(bind=connection, expire_on_commit=False)()
+    session = sessionmaker(
+        bind=connection,
+        expire_on_commit=False,
+        join_transaction_mode="create_savepoint",
+    )()
     try:
         yield session
     finally:
@@ -98,6 +104,28 @@ def db_inspector(db_engine: Engine) -> Iterator[Any]:
     from sqlalchemy import inspect
 
     yield inspect(db_engine)
+
+
+@pytest.fixture
+def api_client(db_session: Session) -> Iterator[TestClient]:
+    from ielts_api.db.session import get_db
+
+    def override_get_db() -> Iterator[Session]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def auth_headers(api_client: TestClient) -> dict[str, str]:
+    response = api_client.post("/auth/login", json={"password": TEST_PASSWORD})
+    assert response.status_code == 200
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
 
 
 def fetch_enum_labels(engine: Engine, enum_name: str) -> list[str]:

@@ -34,6 +34,13 @@ Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it
 
 The API exposes the 4-skill JSON schema v1 at `GET /schema/v1` and `POST /schema/v1/validate`. Those routes require a valid token.
 
+Reading and Writing practice uses authenticated test and attempt routes:
+
+- `GET/POST /tests`, `GET/PUT/PATCH/DELETE /tests/{id}` for draft and published tests. `GET /tests` returns published tests only unless `status=draft` or `status=all`.
+- `POST /tests/{id}/attempts` starts an attempt on a published Reading or Writing test.
+- `PATCH /attempts/{id}` auto-saves draft answers. `GET /attempts/{id}` reloads the saved draft.
+- `POST /attempts/{id}/submit` grades Reading with the Academic band table and marks Writing as `submitted` for later bot review.
+
 ```bash
 ./scripts/generate-types.sh
 ```
