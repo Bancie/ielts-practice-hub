@@ -39,3 +39,4 @@ All other routes, including `/schema/v1`, require `Authorization: Bearer <token>
 - `POST /tests/{id}/attempts` starts a Reading or Writing attempt.
 - `PATCH /attempts/{id}` replaces the draft answers JSON. Reload with `GET /attempts/{id}`.
 - `POST /attempts/{id}/submit` auto-grades Reading and leaves Writing `submitted` for bot review.
+- `POST /attempts/{id}/review` creates a bot review and weakness links, then marks the attempt `reviewed`. `PUT` upserts the same review. Reads: `GET /attempts/{id}/review`, `GET /reviews`, `GET /reviews/{id}`, `GET /weakness-links`.

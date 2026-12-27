@@ -144,8 +144,11 @@ export function WritingPlayer({
           <p className="mt-6 text-base leading-7 text-neutral-600">
             Both essays were stored and marked for review.
           </p>
-          <a className="mt-8 inline-block text-sm text-neutral-500" href="/writing">
-            Back to Writing
+          <a
+            className="mt-8 inline-block text-sm text-neutral-500"
+            href={`/attempts/${attemptId}/results`}
+          >
+            View feedback
           </a>
         </section>
       </main>

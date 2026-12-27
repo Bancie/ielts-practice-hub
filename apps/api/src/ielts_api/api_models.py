@@ -73,4 +73,84 @@ class AttemptRecord(ApiModel):
     test: TestRecord | None = None
 
 
+class MistakeItem(ApiModel):
+    question_number: int | str
+    given: Any = None
+    expected: Any = None
+    reason: str = Field(min_length=1)
+    question_type: str | None = None
+
+
+class CriterionFeedback(ApiModel):
+    band: float | None = Field(default=None, ge=0, le=9)
+    comment: str = Field(min_length=1)
+
+
+class WritingTaskReview(ApiModel):
+    band: float | None = Field(default=None, ge=0, le=9)
+    task_achievement: CriterionFeedback | None = None
+    task_response: CriterionFeedback | None = None
+    coherence_and_cohesion: CriterionFeedback
+    lexical_resource: CriterionFeedback
+    grammatical_range_and_accuracy: CriterionFeedback
+
+
+class WritingFeedback(ApiModel):
+    task1: WritingTaskReview | None = None
+    task2: WritingTaskReview | None = None
+
+
+class ReviewFeedback(ApiModel):
+    mistakes: list[MistakeItem] = Field(default_factory=list)
+    writing: WritingFeedback | None = None
+
+
+class WeaknessLinkWrite(ApiModel):
+    book: str = Field(min_length=1)
+    unit: str = Field(min_length=1)
+    question_type: str | None = None
+    note: str | None = None
+
+
+class ReviewWriteRequest(ApiModel):
+    raw_score: float | None = Field(default=None, ge=0)
+    band_score: float | None = Field(default=None, ge=0, le=9)
+    summary: str | None = None
+    feedback: ReviewFeedback = Field(default_factory=ReviewFeedback)
+    weakness_links: list[WeaknessLinkWrite] = Field(default_factory=list)
+
+
+class WeaknessLinkRecord(ApiModel):
+    id: UUID
+    review_id: UUID
+    attempt_id: UUID
+    skill: Skill
+    question_type: str | None
+    book: str
+    unit: str
+    note: str | None
+    created_at: datetime
+
+
+class ReviewRecord(ApiModel):
+    id: UUID
+    attempt_id: UUID
+    skill: Skill
+    raw_score: float | None
+    band_score: float | None
+    feedback: dict[str, Any]
+    summary: str | None
+    created_at: datetime
+    updated_at: datetime
+    weakness_links: list[WeaknessLinkRecord] = Field(default_factory=list)
+
+
+class ReviewListResponse(ApiModel):
+    items: list[ReviewRecord]
+
+
+class WeaknessLinkListResponse(ApiModel):
+    items: list[WeaknessLinkRecord]
+
+
 TestListStatus = Literal["draft", "published", "all"]

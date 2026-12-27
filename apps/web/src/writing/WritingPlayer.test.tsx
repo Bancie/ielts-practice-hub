@@ -69,7 +69,8 @@ describe('WritingPlayer', () => {
     expect(wordCount).toHaveAttribute('data-under-minimum', 'true')
     expect(wordCount).toHaveTextContent('Below minimum')
 
-    await user.type(screen.getByRole('textbox', { name: 'Task 1 answer' }), words(150))
+    await user.click(screen.getByRole('textbox', { name: 'Task 1 answer' }))
+    await user.paste(words(150))
     expect(screen.getByTestId('word-count')).toHaveTextContent('150 / 150 words')
     expect(screen.getByTestId('word-count')).toHaveAttribute('data-under-minimum', 'false')
 
@@ -77,7 +78,8 @@ describe('WritingPlayer', () => {
     expect(screen.getByTestId('word-count')).toHaveTextContent('0 / 250 words')
     expect(screen.getByTestId('word-count')).toHaveAttribute('data-under-minimum', 'true')
 
-    await user.type(screen.getByRole('textbox', { name: 'Task 2 answer' }), words(250))
+    await user.click(screen.getByRole('textbox', { name: 'Task 2 answer' }))
+    await user.paste(words(250))
     expect(screen.getByTestId('word-count')).toHaveTextContent('250 / 250 words')
     expect(screen.getByTestId('word-count')).toHaveAttribute('data-under-minimum', 'false')
   })

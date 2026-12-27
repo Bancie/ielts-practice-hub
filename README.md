@@ -28,7 +28,7 @@ uv run python -m ielts_api.hash_password
 
 Put the bcrypt hash in `.env` inside single quotes so `$` characters are preserved.
 
-Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Reading** or **Writing** to take a published test in the split-screen player.
+Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Reading** or **Writing** to take a published test in the split-screen player. After submit, open **View results** to see the score, mistakes, Writing criteria, and recommended book + Unit review.
 
 ## Schema types
 
@@ -40,6 +40,7 @@ Reading and Writing practice uses authenticated test and attempt routes:
 - `POST /tests/{id}/attempts` starts an attempt on a published Reading or Writing test.
 - `PATCH /attempts/{id}` auto-saves draft answers. `GET /attempts/{id}` reloads the saved draft.
 - `POST /attempts/{id}/submit` grades Reading with the Academic band table and marks Writing as `submitted` for later bot review.
+- `POST/PUT /attempts/{id}/review` lets the bot save a review, mark the attempt `reviewed`, and store book + Unit weakness links. `GET /attempts/{id}/review`, `GET /reviews`, and `GET /weakness-links` return that feedback.
 
 ```bash
 ./scripts/generate-types.sh

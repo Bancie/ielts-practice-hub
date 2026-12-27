@@ -164,8 +164,11 @@ export function ReadingPlayer({
           {result.band_score != null ? (
             <p className="mt-2 text-base text-neutral-600">Band {result.band_score.toFixed(1)}</p>
           ) : null}
-          <a className="mt-8 inline-block text-sm text-neutral-500" href="/reading">
-            Back to Reading
+          <a
+            className="mt-8 inline-block text-sm text-neutral-500"
+            href={`/attempts/${attemptId}/results`}
+          >
+            View feedback
           </a>
         </section>
       </main>
