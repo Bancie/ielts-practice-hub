@@ -16,24 +16,34 @@ from ielts_api.schema.validator import validate_test_document
 
 PUBLIC_SAMPLE_SLUG = "public-sample-reading-001"
 PUBLIC_SAMPLE_RESOURCE = "public_sample_reading.json"
+PUBLIC_WRITING_SAMPLE_SLUG = "public-sample-writing-001"
+PUBLIC_WRITING_SAMPLE_RESOURCE = "public_sample_writing.json"
 
 
-def load_public_sample_payload() -> dict[str, Any]:
-    raw = files("ielts_api.seed_data").joinpath(PUBLIC_SAMPLE_RESOURCE).read_text(encoding="utf-8")
+def load_sample_payload(resource: str) -> dict[str, Any]:
+    raw = files("ielts_api.seed_data").joinpath(resource).read_text(encoding="utf-8")
     payload = json.loads(raw)
     document = validate_test_document(payload)
     return document.model_dump(mode="json")
 
 
-def seed_public_sample(session: Session) -> Test:
-    payload = load_public_sample_payload()
+def load_public_sample_payload() -> dict[str, Any]:
+    return load_sample_payload(PUBLIC_SAMPLE_RESOURCE)
+
+
+def load_public_writing_sample_payload() -> dict[str, Any]:
+    return load_sample_payload(PUBLIC_WRITING_SAMPLE_RESOURCE)
+
+
+def seed_published_sample(session: Session, payload: dict[str, Any]) -> Test:
     meta = payload["meta"]
-    existing = session.scalar(select(Test).where(Test.slug == PUBLIC_SAMPLE_SLUG))
+    slug = meta["id"]
+    existing = session.scalar(select(Test).where(Test.slug == slug))
     now = datetime.now(UTC)
 
     if existing is None:
         test = Test(
-            slug=PUBLIC_SAMPLE_SLUG,
+            slug=slug,
             skill=Skill(meta["skill"]),
             status=TestStatus.PUBLISHED,
             title=meta["title"],
@@ -62,12 +72,25 @@ def seed_public_sample(session: Session) -> Test:
     return existing
 
 
+def seed_public_sample(session: Session) -> Test:
+    return seed_published_sample(session, load_public_sample_payload())
+
+
+def seed_public_writing_sample(session: Session) -> Test:
+    return seed_published_sample(session, load_public_writing_sample_payload())
+
+
+def seed_public_samples(session: Session) -> list[Test]:
+    return [seed_public_sample(session), seed_public_writing_sample(session)]
+
+
 def main() -> None:
     session_factory = get_session_factory()
     with session_factory() as session:
-        test = seed_public_sample(session)
+        tests = seed_public_samples(session)
         session.commit()
-        print(f"Seeded public sample test {test.slug} ({test.id})")
+        for test in tests:
+            print(f"Seeded public sample test {test.slug} ({test.id})")
 
 
 if __name__ == "__main__":

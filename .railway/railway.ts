@@ -1,0 +1,58 @@
+import {
+  defineRailway,
+  github,
+  group,
+  preserve,
+  project,
+  service,
+} from "railway/iac";
+
+export default defineRailway(() => {
+  const api = service("api", {
+    source: github("Bancie/ielts-practice-hub", {
+      branch: "main",
+      rootDirectory: "apps/api",
+    }),
+    build: {
+      builder: "RAILPACK",
+      watchPatterns: ["apps/api/**"],
+    },
+    start:
+      "uv run uvicorn ielts_api.main:app --host 0.0.0.0 --port ${PORT:-8000}",
+    preDeploy:
+      "uv run alembic upgrade head && uv run python -m ielts_api.seed",
+    healthcheck: "/health",
+    healthcheckTimeout: 300,
+    env: {
+      DATABASE_URL: preserve(),
+      AUTH_SECRET: preserve(),
+      AUTH_PASSWORD_HASH: preserve(),
+      AUTH_TOKEN_EXPIRE_MINUTES: "720",
+      CORS_ORIGINS: preserve(),
+      RAILPACK_PYTHON_VERSION: "3.12",
+    },
+  });
+
+  const web = service("web", {
+    source: github("Bancie/ielts-practice-hub", {
+      branch: "main",
+      rootDirectory: "apps/web",
+    }),
+    build: {
+      builder: "RAILPACK",
+      watchPatterns: ["apps/web/**"],
+    },
+    healthcheck: "/health",
+    healthcheckTimeout: 300,
+    env: {
+      VITE_API_BASE_URL: preserve(),
+      RAILPACK_NODE_VERSION: "22",
+      RAILPACK_SPA_OUTPUT_DIR: "dist",
+    },
+  });
+
+  return project("ielts-practice-hub", {
+    variables: { ignore: ["RAILWAY_*"] },
+    resources: [group("Phase 1", [api, web])],
+  });
+});
