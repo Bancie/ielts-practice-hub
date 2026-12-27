@@ -11,6 +11,8 @@ from ielts_api.auth import (
     get_password_hash,
     verify_password,
 )
+from ielts_api.routers.attempts import router as attempts_router
+from ielts_api.routers.tests import router as tests_router
 from ielts_api.schema.enums import ListeningQuestionType, ReadingQuestionType, Skill
 from ielts_api.schema.models import SchemaCatalog, TestDocument, ValidateTestResponse
 from ielts_api.schema.validator import SchemaValidationError, validate_test_document
@@ -73,6 +75,9 @@ def create_app() -> FastAPI:
         except SchemaValidationError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return ValidateTestResponse(document=document)
+
+    app.include_router(tests_router)
+    app.include_router(attempts_router)
 
     # Auth is added first so CORS remains the outer middleware and can answer preflight.
     app.add_middleware(BearerAuthMiddleware)

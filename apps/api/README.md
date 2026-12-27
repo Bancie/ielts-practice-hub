@@ -30,3 +30,12 @@ Health check: `GET /health` (public).
 Login: `POST /auth/login` with `{"password":"..."}`. Returns a JWT Bearer token.
 
 All other routes, including `/schema/v1`, require `Authorization: Bearer <token>`.
+
+## Tests and attempts
+
+- `POST /tests` creates a test from a schema v1 document. Default status is `draft`.
+- `GET /tests` lists published tests. Pass `status=all` to include drafts.
+- `GET /tests/{id}` hides answer keys on published tests unless `include_keys=true`.
+- `POST /tests/{id}/attempts` starts a Reading or Writing attempt.
+- `PATCH /attempts/{id}` replaces the draft answers JSON. Reload with `GET /attempts/{id}`.
+- `POST /attempts/{id}/submit` auto-grades Reading and leaves Writing `submitted` for bot review.

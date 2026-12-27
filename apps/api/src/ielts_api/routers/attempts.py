@@ -1,0 +1,165 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from ielts_api.api_models import AttemptAnswersRequest, AttemptRecord, AttemptSubmitRequest
+from ielts_api.db.enums import AttemptStatus, TestStatus
+from ielts_api.db.models import Attempt, Test
+from ielts_api.db.session import get_db
+from ielts_api.grading.reading import grade_reading_attempt
+from ielts_api.routers.tests import serialize_test
+from ielts_api.schema.enums import Skill
+from ielts_api.schema.validator import validate_test_document
+
+router = APIRouter(tags=["attempts"])
+DbSession = Annotated[Session, Depends(get_db)]
+SUPPORTED_SKILLS = {Skill.READING, Skill.WRITING}
+
+
+def _as_float(value: Decimal | None) -> float | None:
+    if value is None:
+        return None
+    return float(value)
+
+
+def serialize_attempt(attempt: Attempt, *, include_test: bool = True) -> AttemptRecord:
+    test_record = None
+    if include_test and attempt.test is not None:
+        test_record = serialize_test(attempt.test, include_keys=False)
+    return AttemptRecord(
+        id=attempt.id,
+        test_id=attempt.test_id,
+        skill=attempt.skill,
+        status=attempt.status,
+        answers=attempt.answers,
+        raw_score=_as_float(attempt.raw_score),
+        band_score=_as_float(attempt.band_score),
+        started_at=attempt.started_at,
+        submitted_at=attempt.submitted_at,
+        reviewed_at=attempt.reviewed_at,
+        updated_at=attempt.updated_at,
+        test=test_record,
+    )
+
+
+def _get_attempt(session: Session, attempt_id: UUID) -> Attempt:
+    attempt = session.get(Attempt, attempt_id)
+    if attempt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attempt not found")
+    return attempt
+
+
+def _require_in_progress(attempt: Attempt) -> None:
+    if attempt.status != AttemptStatus.IN_PROGRESS:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Attempt is no longer in progress",
+        )
+
+
+def _validate_answers(skill: Skill, answers: dict[str, Any]) -> dict[str, Any]:
+    if skill == Skill.WRITING:
+        allowed = {"task1", "task2"}
+        extra = set(answers) - allowed
+        if extra:
+            raise HTTPException(
+                status_code=422,
+                detail="Writing answers may only include task1 and task2",
+            )
+        for key, value in answers.items():
+            if value is not None and not isinstance(value, str):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Writing answer {key} must be a string",
+                )
+    return answers
+
+
+@router.post(
+    "/tests/{test_id}/attempts",
+    response_model=AttemptRecord,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_attempt(test_id: UUID, session: DbSession) -> AttemptRecord:
+    test = session.get(Test, test_id)
+    if test is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Test not found")
+    if test.status != TestStatus.PUBLISHED:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Attempts can only be started on published tests",
+        )
+    if test.skill not in SUPPORTED_SKILLS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only Reading and Writing attempts are supported",
+        )
+
+    attempt = Attempt(
+        test_id=test.id,
+        skill=test.skill,
+        status=AttemptStatus.IN_PROGRESS,
+        answers={},
+    )
+    session.add(attempt)
+    session.flush()
+    session.refresh(attempt)
+    attempt.test = test
+    return serialize_attempt(attempt)
+
+
+@router.get("/attempts/{attempt_id}", response_model=AttemptRecord)
+def get_attempt(attempt_id: UUID, session: DbSession) -> AttemptRecord:
+    attempt = _get_attempt(session, attempt_id)
+    return serialize_attempt(attempt)
+
+
+@router.patch("/attempts/{attempt_id}", response_model=AttemptRecord)
+def autosave_attempt(
+    attempt_id: UUID,
+    payload: AttemptAnswersRequest,
+    session: DbSession,
+) -> AttemptRecord:
+    attempt = _get_attempt(session, attempt_id)
+    _require_in_progress(attempt)
+    attempt.answers = _validate_answers(attempt.skill, payload.answers)
+    session.flush()
+    session.refresh(attempt)
+    return serialize_attempt(attempt)
+
+
+@router.post("/attempts/{attempt_id}/submit", response_model=AttemptRecord)
+def submit_attempt(
+    attempt_id: UUID,
+    session: DbSession,
+    payload: AttemptSubmitRequest | None = None,
+) -> AttemptRecord:
+    attempt = _get_attempt(session, attempt_id)
+    _require_in_progress(attempt)
+    if payload is not None and payload.answers is not None:
+        attempt.answers = _validate_answers(attempt.skill, payload.answers)
+
+    now = datetime.now(UTC)
+    attempt.submitted_at = now
+
+    if attempt.skill == Skill.READING:
+        document = validate_test_document(attempt.test.payload)
+        graded = grade_reading_attempt(document, attempt.answers)
+        attempt.raw_score = Decimal(graded.raw_score)
+        attempt.band_score = graded.band_score
+        attempt.status = AttemptStatus.REVIEWED
+        attempt.reviewed_at = now
+    else:
+        attempt.status = AttemptStatus.SUBMITTED
+        attempt.raw_score = None
+        attempt.band_score = None
+
+    session.flush()
+    session.refresh(attempt)
+    return serialize_attempt(attempt)
