@@ -9,3 +9,5 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+Generated API types live in `src/generated`. Refresh them from the repository root with `./scripts/generate-types.sh`.

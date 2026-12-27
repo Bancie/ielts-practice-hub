@@ -10,7 +10,7 @@ Contributor rules for humans and coding agents working in `Bancie/ielts-practice
 - Data: Neon PostgreSQL. Use JSONB for test payloads and attempt answers; use relational columns for stats.
 - Media: Neon Object Storage for audio and images.
 - Deploy both apps on Railway.
-- OpenAPI to TypeScript generation keeps frontend and backend types aligned.
+- OpenAPI to TypeScript generation keeps frontend and backend types aligned. Run `./scripts/generate-types.sh` after API schema changes and commit `apps/web/src/generated`.
 - Auth (later issues): single personal account, JWT Bearer token, CORS config.
 - Bot review is on-demand. The bot reads `submitted` attempts through the Neon MCP, scores them, runs `doc-rag` for book + Unit recommendations, and writes `reviews` and `weakness_links`. No webhook in the MVP.
 - No Anki in this project.
@@ -61,7 +61,14 @@ Every change must pass these gates before a pull request is ready:
 - `uv run ruff check .`
 - `uv run pytest`
 
-GitHub Actions CI runs the same gates on pull requests and on pushes to `main`. Do not weaken or skip these checks.
+Also regenerate OpenAPI types and confirm they are current:
+
+```bash
+./scripts/generate-types.sh
+./scripts/check-generated-types.sh
+```
+
+GitHub Actions CI runs the same gates on pull requests and on pushes to `main`, and fails if generated TypeScript types are stale. Do not weaken or skip these checks.
 
 ## Alembic migration rules
 

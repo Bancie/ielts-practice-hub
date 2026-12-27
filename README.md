@@ -16,4 +16,14 @@ Personal computer-based IELTS practice hub for Listening, Reading, Writing, and 
 - Web: http://127.0.0.1:5173
 - API health: http://127.0.0.1:8000/health
 
+## Schema types
+
+The API exposes the 4-skill JSON schema v1 at `GET /schema/v1` and `POST /schema/v1/validate`.
+
+```bash
+./scripts/generate-types.sh
+```
+
+This writes TypeScript types to `apps/web/src/generated`.
+
 See [AGENTS.md](AGENTS.md) for stack, gates, UI guidelines, and contribution rules.

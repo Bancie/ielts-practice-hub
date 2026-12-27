@@ -1,0 +1,78 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "synthetic-reading-broken-numbering",
+    "skill": "reading",
+    "source": "synthetic",
+    "title": "Synthetic reading broken numbering",
+    "duration_sec": 3600,
+    "mode": "academic"
+  },
+  "reading": {
+    "passages": [
+      {
+        "passage_number": 1,
+        "title": "Urban gardens",
+        "text": "Synthetic passage one.",
+        "question_groups": [
+          {
+            "type": "short_answer",
+            "instruction": "Answer the question.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 1,
+                "prompt": "Where is the garden?",
+                "options": null,
+                "answer_key": "riverside",
+                "accepted_variants": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "passage_number": 2,
+        "title": "Night trains",
+        "text": "Synthetic passage two.",
+        "question_groups": [
+          {
+            "type": "short_answer",
+            "instruction": "Answer the question.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 3,
+                "prompt": "When does the train leave?",
+                "options": null,
+                "answer_key": "midnight",
+                "accepted_variants": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "passage_number": 3,
+        "title": "Coral surveys",
+        "text": "Synthetic passage three.",
+        "question_groups": [
+          {
+            "type": "short_answer",
+            "instruction": "Answer the question.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 4,
+                "prompt": "What did divers record?",
+                "options": null,
+                "answer_key": "temperature",
+                "accepted_variants": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
