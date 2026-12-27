@@ -244,4 +244,6 @@ pnpm-debug.log*
 *.flac
 *.aac
 media/
+# Original synthetic Listening sample audio for the public CI fixture.
+!apps/web/public/sample-audio/*.mp3
 

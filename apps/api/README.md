@@ -23,7 +23,7 @@ uv run alembic downgrade base
 uv run python -m ielts_api.seed
 ```
 
-The seed script inserts synthetic public Reading and Writing samples and is safe to run more than once.
+The seed script inserts synthetic public Listening, Reading, and Writing samples and is safe to run more than once.
 
 On Railway, the API pre-deploy command runs `uv run alembic upgrade head` and `uv run python -m ielts_api.seed`. The start command is `uv run uvicorn ielts_api.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
 
@@ -42,9 +42,9 @@ All other routes, including `/schema/v1`, require `Authorization: Bearer <token>
 - `POST /tests` creates a test from a schema v1 document. Default status is `draft`.
 - `GET /tests` lists published tests. Pass `status=all` to include drafts.
 - `GET /tests/{id}` hides answer keys on published tests unless `include_keys=true`.
-- `POST /tests/{id}/attempts` starts a Reading or Writing attempt.
+- `POST /tests/{id}/attempts` starts a Listening, Reading, or Writing attempt.
 - `PATCH /attempts/{id}` replaces the draft answers JSON. Reload with `GET /attempts/{id}`.
-- `POST /attempts/{id}/submit` auto-grades Reading and leaves Writing `submitted` for bot review.
+- `POST /attempts/{id}/submit` auto-grades Listening and Reading out of 40 and leaves Writing `submitted` for bot review.
 - `POST /attempts/{id}/review` creates a bot review and weakness links, then marks the attempt `reviewed`. `PUT` upserts the same review. Reads: `GET /attempts/{id}/review`, `GET /reviews`, `GET /reviews/{id}`, `GET /weakness-links`.
 
 ## Media storage

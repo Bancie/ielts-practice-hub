@@ -62,8 +62,18 @@ export function ResultsView({ attempt, review }: ResultsViewProps) {
   const rawScore = review?.raw_score ?? attempt.raw_score
   const bandScore = review?.band_score ?? attempt.band_score
   const waiting = review == null && attempt.status === 'submitted'
-  const skillLabel = attempt.skill === 'writing' ? 'Writing' : 'Reading'
-  const backTo = attempt.skill === 'writing' ? '/writing' : '/reading'
+  const skillLabel =
+    attempt.skill === 'writing'
+      ? 'Writing'
+      : attempt.skill === 'listening'
+        ? 'Listening'
+        : 'Reading'
+  const backTo =
+    attempt.skill === 'writing'
+      ? '/writing'
+      : attempt.skill === 'listening'
+        ? '/listening'
+        : '/reading'
   const recommendations = review?.weakness_links ?? []
 
   return (

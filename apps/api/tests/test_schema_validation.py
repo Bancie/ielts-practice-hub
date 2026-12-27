@@ -148,6 +148,23 @@ def test_reading_requires_three_passages(reading_valid: dict[str, Any]) -> None:
         validate_test_document(payload)
 
 
+def test_plan_map_diagram_labelling_requires_image_url(
+    listening_valid: dict[str, Any],
+) -> None:
+    payload = deepcopy(listening_valid)
+    group = payload["listening"]["parts"][1]["question_groups"][0]
+    group["type"] = "plan_map_diagram_labelling"
+    group["instruction"] = "Label the map. Write the correct letter, A-H."
+    with pytest.raises(SchemaValidationError, match="image_url"):
+        validate_test_document(payload)
+
+    group["image_url"] = "/sample-maps/harbour-plan.svg"
+    document = validate_test_document(payload)
+    assert document.listening is not None
+    labelled = document.listening.parts[1].question_groups[0]
+    assert labelled.image_url == "/sample-maps/harbour-plan.svg"
+
+
 def test_diagram_label_completion_requires_image_url(
     reading_valid: dict[str, Any],
 ) -> None:

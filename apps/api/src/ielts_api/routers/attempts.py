@@ -12,6 +12,7 @@ from ielts_api.api_models import AttemptAnswersRequest, AttemptRecord, AttemptSu
 from ielts_api.db.enums import AttemptStatus, TestStatus
 from ielts_api.db.models import Attempt, Test
 from ielts_api.db.session import get_db
+from ielts_api.grading.listening import grade_listening_attempt
 from ielts_api.grading.reading import grade_reading_attempt
 from ielts_api.routers.tests import serialize_test
 from ielts_api.schema.enums import Skill
@@ -21,7 +22,7 @@ from ielts_api.storage import MediaStorage, get_optional_media_storage, validate
 router = APIRouter(tags=["attempts"])
 DbSession = Annotated[Session, Depends(get_db)]
 OptionalMediaStorage = Annotated[MediaStorage | None, Depends(get_optional_media_storage)]
-SUPPORTED_SKILLS = {Skill.READING, Skill.WRITING}
+SUPPORTED_SKILLS = {Skill.LISTENING, Skill.READING, Skill.WRITING}
 
 
 def _as_float(value: Decimal | None) -> float | None:
@@ -101,7 +102,7 @@ def create_attempt(test_id: UUID, session: DbSession) -> AttemptRecord:
     if test.skill not in SUPPORTED_SKILLS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only Reading and Writing attempts are supported",
+            detail="Only Listening, Reading, and Writing attempts are supported",
         )
 
     attempt = Attempt(
@@ -165,6 +166,13 @@ def submit_attempt(
     if attempt.skill == Skill.READING:
         document = validate_test_document(attempt.test.payload)
         graded = grade_reading_attempt(document, attempt.answers)
+        attempt.raw_score = Decimal(graded.raw_score)
+        attempt.band_score = graded.band_score
+        attempt.status = AttemptStatus.REVIEWED
+        attempt.reviewed_at = now
+    elif attempt.skill == Skill.LISTENING:
+        document = validate_test_document(attempt.test.payload)
+        graded = grade_listening_attempt(document, attempt.answers)
         attempt.raw_score = Decimal(graded.raw_score)
         attempt.band_score = graded.band_score
         attempt.status = AttemptStatus.REVIEWED

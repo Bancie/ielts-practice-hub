@@ -1,0 +1,601 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "public-sample-listening-001",
+    "skill": "listening",
+    "source": "synthetic",
+    "title": "Public sample listening test",
+    "duration_sec": 1800,
+    "mode": "academic"
+  },
+  "listening": {
+    "parts": [
+      {
+        "part_number": 1,
+        "audio": {
+          "url": "/sample-audio/listening-part-1.mp3",
+          "duration_sec": 25,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "form_note_table_flowchart_completion",
+            "instruction": "Complete the form. Write ONE WORD AND/OR A NUMBER.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 1,
+                "prompt": "Family name",
+                "options": null,
+                "answer_key": "Okonkwo",
+                "accepted_variants": [
+                  "okonkwo"
+                ]
+              },
+              {
+                "number": 2,
+                "prompt": "First name",
+                "options": null,
+                "answer_key": "Mira",
+                "accepted_variants": [
+                  "mira"
+                ]
+              },
+              {
+                "number": 3,
+                "prompt": "Contact number",
+                "options": null,
+                "answer_key": "5550148",
+                "accepted_variants": [
+                  "555 0148"
+                ]
+              },
+              {
+                "number": 4,
+                "prompt": "Tour day",
+                "options": null,
+                "answer_key": "Friday",
+                "accepted_variants": [
+                  "friday"
+                ]
+              },
+              {
+                "number": 5,
+                "prompt": "Number of guests",
+                "options": null,
+                "answer_key": "four",
+                "accepted_variants": [
+                  "4"
+                ]
+              },
+              {
+                "number": 6,
+                "prompt": "Meeting point",
+                "options": null,
+                "answer_key": "pier",
+                "accepted_variants": [
+                  "the pier"
+                ]
+              },
+              {
+                "number": 7,
+                "prompt": "Lunch provided",
+                "options": null,
+                "answer_key": "sandwiches",
+                "accepted_variants": [
+                  "sandwich"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "short_answer",
+            "instruction": "Answer the questions. Write NO MORE THAN TWO WORDS.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 8,
+                "prompt": "What is the guide's name?",
+                "options": null,
+                "answer_key": "Chen",
+                "accepted_variants": [
+                  "chen"
+                ]
+              },
+              {
+                "number": 9,
+                "prompt": "How long is the tour?",
+                "options": null,
+                "answer_key": "ninety minutes",
+                "accepted_variants": [
+                  "90 minutes",
+                  "90"
+                ]
+              },
+              {
+                "number": 10,
+                "prompt": "What should visitors bring?",
+                "options": null,
+                "answer_key": "jacket",
+                "accepted_variants": [
+                  "a jacket"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part_number": 2,
+        "audio": {
+          "url": "/sample-audio/listening-part-2.mp3",
+          "duration_sec": 23,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "plan_map_diagram_labelling",
+            "instruction": "Label the harbour plan. Write the correct letter, A-H.",
+            "word_limit": null,
+            "image_url": "/sample-maps/harbour-plan.svg",
+            "questions": [
+              {
+                "number": 11,
+                "prompt": "Ticket office",
+                "options": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "H"
+                ],
+                "answer_key": "C",
+                "accepted_variants": [
+                  "c"
+                ]
+              },
+              {
+                "number": 12,
+                "prompt": "Cafe",
+                "options": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "H"
+                ],
+                "answer_key": "A",
+                "accepted_variants": [
+                  "a"
+                ]
+              },
+              {
+                "number": 13,
+                "prompt": "Boat shed",
+                "options": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "H"
+                ],
+                "answer_key": "F",
+                "accepted_variants": [
+                  "f"
+                ]
+              },
+              {
+                "number": 14,
+                "prompt": "Lookout",
+                "options": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "H"
+                ],
+                "answer_key": "H",
+                "accepted_variants": [
+                  "h"
+                ]
+              },
+              {
+                "number": 15,
+                "prompt": "Bike rack",
+                "options": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "H"
+                ],
+                "answer_key": "D",
+                "accepted_variants": [
+                  "d"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "multiple_choice",
+            "instruction": "Choose the correct letter, A, B or C.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 16,
+                "prompt": "The harbour walk starts at",
+                "options": [
+                  "A the museum",
+                  "B the pier",
+                  "C the station"
+                ],
+                "answer_key": "B",
+                "accepted_variants": [
+                  "b"
+                ]
+              },
+              {
+                "number": 17,
+                "prompt": "Visitors should arrive",
+                "options": [
+                  "A ten minutes early",
+                  "B at noon",
+                  "C after lunch"
+                ],
+                "answer_key": "A",
+                "accepted_variants": [
+                  "a"
+                ]
+              },
+              {
+                "number": 18,
+                "prompt": "The cafe is closed on",
+                "options": [
+                  "A Monday",
+                  "B Friday",
+                  "C Sunday"
+                ],
+                "answer_key": "C",
+                "accepted_variants": [
+                  "c"
+                ]
+              },
+              {
+                "number": 19,
+                "prompt": "Life jackets are stored in the",
+                "options": [
+                  "A ticket office",
+                  "B boat shed",
+                  "C lookout"
+                ],
+                "answer_key": "B",
+                "accepted_variants": [
+                  "b"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "multiple_choice",
+            "instruction": "Choose TWO letters, A-E.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 20,
+                "prompt": "Which TWO items are included in the tour?",
+                "options": [
+                  "A a map",
+                  "B lunch",
+                  "C a guide",
+                  "D photos",
+                  "E parking"
+                ],
+                "answer_key": [
+                  "A",
+                  "C"
+                ],
+                "accepted_variants": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part_number": 3,
+        "audio": {
+          "url": "/sample-audio/listening-part-3.mp3",
+          "duration_sec": 26,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "matching",
+            "instruction": "Match each student with the correct project focus, A-F.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 21,
+                "prompt": "Lena",
+                "options": [
+                  "A tides",
+                  "B water quality",
+                  "C tourism",
+                  "D birds",
+                  "E maps",
+                  "F weather"
+                ],
+                "answer_key": "B",
+                "accepted_variants": [
+                  "b"
+                ]
+              },
+              {
+                "number": 22,
+                "prompt": "Omar",
+                "options": [
+                  "A tides",
+                  "B water quality",
+                  "C tourism",
+                  "D birds",
+                  "E maps",
+                  "F weather"
+                ],
+                "answer_key": "D",
+                "accepted_variants": [
+                  "d"
+                ]
+              },
+              {
+                "number": 23,
+                "prompt": "Priya",
+                "options": [
+                  "A tides",
+                  "B water quality",
+                  "C tourism",
+                  "D birds",
+                  "E maps",
+                  "F weather"
+                ],
+                "answer_key": "A",
+                "accepted_variants": [
+                  "a"
+                ]
+              },
+              {
+                "number": 24,
+                "prompt": "Noah",
+                "options": [
+                  "A tides",
+                  "B water quality",
+                  "C tourism",
+                  "D birds",
+                  "E maps",
+                  "F weather"
+                ],
+                "answer_key": "F",
+                "accepted_variants": [
+                  "f"
+                ]
+              },
+              {
+                "number": 25,
+                "prompt": "Sofia",
+                "options": [
+                  "A tides",
+                  "B water quality",
+                  "C tourism",
+                  "D birds",
+                  "E maps",
+                  "F weather"
+                ],
+                "answer_key": "E",
+                "accepted_variants": [
+                  "e"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "multiple_choice",
+            "instruction": "Choose the correct letter, A, B or C.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 26,
+                "prompt": "The students will present",
+                "options": [
+                  "A on Monday",
+                  "B in the lab",
+                  "C next Friday"
+                ],
+                "answer_key": "C",
+                "accepted_variants": [
+                  "c"
+                ]
+              },
+              {
+                "number": 27,
+                "prompt": "They still need",
+                "options": [
+                  "A more survey data",
+                  "B a new boat",
+                  "C extra funding"
+                ],
+                "answer_key": "A",
+                "accepted_variants": [
+                  "a"
+                ]
+              },
+              {
+                "number": 28,
+                "prompt": "The tutor asked them to",
+                "options": [
+                  "A change topics",
+                  "B shorten the talk",
+                  "C add a poster"
+                ],
+                "answer_key": "B",
+                "accepted_variants": [
+                  "b"
+                ]
+              },
+              {
+                "number": 29,
+                "prompt": "Omar will collect samples",
+                "options": [
+                  "A at dawn",
+                  "B after class",
+                  "C on Saturday"
+                ],
+                "answer_key": "C",
+                "accepted_variants": [
+                  "c"
+                ]
+              },
+              {
+                "number": 30,
+                "prompt": "The final report is due",
+                "options": [
+                  "A in May",
+                  "B in June",
+                  "C in July"
+                ],
+                "answer_key": "A",
+                "accepted_variants": [
+                  "a"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part_number": 4,
+        "audio": {
+          "url": "/sample-audio/listening-part-4.mp3",
+          "duration_sec": 28,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "sentence_completion",
+            "instruction": "Complete the sentences. Write NO MORE THAN TWO WORDS.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 31,
+                "prompt": "The lecture is about coastal ______.",
+                "options": null,
+                "answer_key": "habitats",
+                "accepted_variants": [
+                  "habitat"
+                ]
+              },
+              {
+                "number": 32,
+                "prompt": "Salt marshes reduce ______.",
+                "options": null,
+                "answer_key": "flooding",
+                "accepted_variants": [
+                  "floods"
+                ]
+              },
+              {
+                "number": 33,
+                "prompt": "Young fish use the marsh as a ______.",
+                "options": null,
+                "answer_key": "nursery",
+                "accepted_variants": []
+              },
+              {
+                "number": 34,
+                "prompt": "The survey counted ______ species of birds.",
+                "options": null,
+                "answer_key": "forty",
+                "accepted_variants": [
+                  "40"
+                ]
+              },
+              {
+                "number": 35,
+                "prompt": "Local schools help with ______.",
+                "options": null,
+                "answer_key": "planting",
+                "accepted_variants": []
+              },
+              {
+                "number": 36,
+                "prompt": "The next field trip is in ______.",
+                "options": null,
+                "answer_key": "April",
+                "accepted_variants": [
+                  "april"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "short_answer",
+            "instruction": "Answer the questions. Write NO MORE THAN TWO WORDS.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 37,
+                "prompt": "What damaged the outer bank?",
+                "options": null,
+                "answer_key": "winter storms",
+                "accepted_variants": [
+                  "storms"
+                ]
+              },
+              {
+                "number": 38,
+                "prompt": "Which material was used to repair the path?",
+                "options": null,
+                "answer_key": "recycled timber",
+                "accepted_variants": [
+                  "timber"
+                ]
+              },
+              {
+                "number": 39,
+                "prompt": "Who funded the new signs?",
+                "options": null,
+                "answer_key": "city council",
+                "accepted_variants": [
+                  "the council",
+                  "council"
+                ]
+              },
+              {
+                "number": 40,
+                "prompt": "What should visitors stay on?",
+                "options": null,
+                "answer_key": "marked paths",
+                "accepted_variants": [
+                  "the paths",
+                  "paths"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
