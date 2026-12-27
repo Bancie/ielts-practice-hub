@@ -37,6 +37,8 @@ def test_openapi_exposes_four_skill_models() -> None:
         "AuthConfigResponse",
         "TokenResponse",
         "TestCreateRequest",
+        "TestImportErrorReport",
+        "ValidationIssueRecord",
         "TestRecord",
         "AttemptRecord",
         "AttemptAnswersRequest",

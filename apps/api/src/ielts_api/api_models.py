@@ -54,6 +54,16 @@ class TestListResponse(ApiModel):
     items: list[TestRecord]
 
 
+class ValidationIssueRecord(ApiModel):
+    field: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+
+
+class TestImportErrorReport(ApiModel):
+    ok: Literal[False] = False
+    errors: list[ValidationIssueRecord]
+
+
 class AttemptAnswersRequest(ApiModel):
     answers: dict[str, Any] = Field(default_factory=dict)
     media_refs: dict[str, Any] | None = None

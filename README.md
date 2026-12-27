@@ -28,7 +28,7 @@ uv run python -m ielts_api.hash_password
 
 Put the bcrypt hash in `.env` inside single quotes so `$` characters are preserved.
 
-Sign in at `/login`. The page reads `GET /auth/config`, shows Google Sign-In when it is enabled, and shows the password form only when password login is enabled. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Listening**, **Reading**, **Writing**, or **Speaking** to take a published test. Listening uses exam-style audio, four parts, and the six official question types. Speaking records Parts 1 to 3 in the browser as compressed WebM/Opus, uploads each clip to object storage, and submits the attempt for bot review. After submit, open **View results** to see the score, mistakes, Writing or Speaking band, and recommended book + Unit review.
+Sign in at `/login`. The page reads `GET /auth/config`, shows Google Sign-In when it is enabled, and shows the password form only when password login is enabled. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Import tests** to paste normalized schema v1 JSON, preview the draft in the exam UI, and publish it. Open **Listening**, **Reading**, **Writing**, or **Speaking** to take a published test. Listening uses exam-style audio, four parts, and the six official question types. Speaking records Parts 1 to 3 in the browser as compressed WebM/Opus, uploads each clip to object storage, and submits the attempt for bot review. After submit, open **View results** to see the score, mistakes, Writing or Speaking band, and recommended book + Unit review.
 
 ## Schema types
 
@@ -37,6 +37,7 @@ The API exposes the 4-skill JSON schema v1 at `GET /schema/v1` and `POST /schema
 Listening, Reading, Writing, and Speaking practice uses authenticated test and attempt routes:
 
 - `GET/POST /tests`, `GET/PUT/PATCH/DELETE /tests/{id}` for draft and published tests. `GET /tests` returns published tests only unless `status=draft` or `status=all`.
+- `POST /tests/import` validates normalized schema v1 JSON and stores a `draft`. Invalid JSON returns field-level errors. `POST /tests/{id}/publish` moves a draft to `published`.
 - `POST /tests/{id}/attempts` starts an attempt on a published Listening, Reading, Writing, or Speaking test.
 - `PATCH /attempts/{id}` auto-saves draft answers. `GET /attempts/{id}` reloads the saved draft.
 - `POST /attempts/{id}/submit` grades Listening and Reading out of 40 with the official band tables and marks Writing and Speaking as `submitted` for later bot review.

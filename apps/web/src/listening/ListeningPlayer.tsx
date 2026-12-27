@@ -27,13 +27,15 @@ type ListeningPlayerProps = {
   initialAnswers: Record<string, unknown>
   onAutosave: (answers: Record<string, unknown>) => Promise<void>
   onSubmit: (answers: Record<string, unknown>) => Promise<SubmitResult>
+  preview?: boolean
 }
 
 function restoreDraft(
   attemptId: string,
   initialAnswers: Record<string, unknown>,
+  preview = false,
 ): ListeningDraft {
-  const local = loadDraft(attemptId)
+  const local = preview ? null : loadDraft(attemptId)
   if (local) {
     return local
   }
@@ -53,9 +55,12 @@ export function ListeningPlayer({
   initialAnswers,
   onAutosave,
   onSubmit,
+  preview = false,
 }: ListeningPlayerProps) {
   const questions = useMemo(() => flattenQuestions(listening), [listening])
-  const [draft, setDraft] = useState<ListeningDraft>(() => restoreDraft(attemptId, initialAnswers))
+  const [draft, setDraft] = useState<ListeningDraft>(() =>
+    restoreDraft(attemptId, initialAnswers, preview),
+  )
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -81,10 +86,16 @@ export function ListeningPlayer({
   }
 
   useEffect(() => {
+    if (preview) {
+      return
+    }
     saveDraft(attemptId, draft)
-  }, [attemptId, draft])
+  }, [attemptId, draft, preview])
 
   useEffect(() => {
+    if (preview) {
+      return
+    }
     if (skipNextSave.current) {
       skipNextSave.current = false
       return
@@ -100,7 +111,7 @@ export function ListeningPlayer({
         .catch(() => setSaveState('error'))
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(handle)
-  }, [draft, onAutosave, result])
+  }, [draft, onAutosave, preview, result])
 
   function setAnswer(questionNumber: number, value: AnswerValue) {
     updateDraft((currentDraft) => ({
@@ -166,22 +177,26 @@ export function ListeningPlayer({
         </div>
         <div className="flex items-center gap-3">
           <p className="text-sm text-neutral-500">
-            {saveState === 'saving'
-              ? 'Saving…'
-              : saveState === 'saved'
-                ? 'Saved'
-                : saveState === 'error'
-                  ? 'Save failed'
-                  : 'Draft'}
+            {preview
+              ? 'Preview'
+              : saveState === 'saving'
+                ? 'Saving…'
+                : saveState === 'saved'
+                  ? 'Saved'
+                  : saveState === 'error'
+                    ? 'Save failed'
+                    : 'Draft'}
           </p>
           <ExamTimer durationSec={durationSec} startedAt={startedAt} />
-          <button
-            className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
-            onClick={() => setConfirmOpen(true)}
-            type="button"
-          >
-            Submit
-          </button>
+          {preview ? null : (
+            <button
+              className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+              onClick={() => setConfirmOpen(true)}
+              type="button"
+            >
+              Submit
+            </button>
+          )}
         </div>
       </header>
 

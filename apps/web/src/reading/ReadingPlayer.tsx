@@ -34,6 +34,7 @@ type ReadingPlayerProps = {
   initialAnswers: Record<string, unknown>
   onAutosave: (answers: Record<string, unknown>) => Promise<void>
   onSubmit: (answers: Record<string, unknown>) => Promise<SubmitResult>
+  preview?: boolean
 }
 
 function createId(): string {
@@ -43,8 +44,9 @@ function createId(): string {
 function restoreDraft(
   attemptId: string,
   initialAnswers: Record<string, unknown>,
+  preview = false,
 ): ReadingDraft {
-  const local = loadDraft(attemptId)
+  const local = preview ? null : loadDraft(attemptId)
   if (local) {
     return local
   }
@@ -67,9 +69,12 @@ export function ReadingPlayer({
   initialAnswers,
   onAutosave,
   onSubmit,
+  preview = false,
 }: ReadingPlayerProps) {
   const questions = useMemo(() => flattenQuestions(reading), [reading])
-  const [draft, setDraft] = useState<ReadingDraft>(() => restoreDraft(attemptId, initialAnswers))
+  const [draft, setDraft] = useState<ReadingDraft>(() =>
+    restoreDraft(attemptId, initialAnswers, preview),
+  )
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -97,10 +102,16 @@ export function ReadingPlayer({
   }
 
   useEffect(() => {
+    if (preview) {
+      return
+    }
     saveDraft(attemptId, draft)
-  }, [attemptId, draft])
+  }, [attemptId, draft, preview])
 
   useEffect(() => {
+    if (preview) {
+      return
+    }
     if (skipNextSave.current) {
       skipNextSave.current = false
       return
@@ -116,7 +127,7 @@ export function ReadingPlayer({
         .catch(() => setSaveState('error'))
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(handle)
-  }, [draft, onAutosave, result])
+  }, [draft, onAutosave, preview, result])
 
   function setAnswer(questionNumber: number, value: AnswerValue) {
     updateDraft((currentDraft) => ({
@@ -186,22 +197,26 @@ export function ReadingPlayer({
         </div>
         <div className="flex items-center gap-3">
           <p className="text-sm text-neutral-500">
-            {saveState === 'saving'
-              ? 'Saving…'
-              : saveState === 'saved'
-                ? 'Saved'
-                : saveState === 'error'
-                  ? 'Save failed'
-                  : 'Draft'}
+            {preview
+              ? 'Preview'
+              : saveState === 'saving'
+                ? 'Saving…'
+                : saveState === 'saved'
+                  ? 'Saved'
+                  : saveState === 'error'
+                    ? 'Save failed'
+                    : 'Draft'}
           </p>
           <ExamTimer durationSec={durationSec} startedAt={startedAt} />
-          <button
-            className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
-            onClick={() => setConfirmOpen(true)}
-            type="button"
-          >
-            Submit
-          </button>
+          {preview ? null : (
+            <button
+              className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+              onClick={() => setConfirmOpen(true)}
+              type="button"
+            >
+              Submit
+            </button>
+          )}
         </div>
       </header>
 

@@ -281,6 +281,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tests/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Test */
+        post: operations["import_test_tests_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tests/{test_id}": {
         parameters: {
             query?: never;
@@ -312,6 +329,23 @@ export interface paths {
         put?: never;
         /** Create Attempt */
         post: operations["create_attempt_tests__test_id__attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tests/{test_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Test */
+        post: operations["publish_test_tests__test_id__publish_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -756,6 +790,17 @@ export interface components {
             speaking?: components["schemas"]["SpeakingContent"] | null;
             writing?: components["schemas"]["WritingContent"] | null;
         };
+        /** TestImportErrorReport */
+        TestImportErrorReport: {
+            /** Errors */
+            errors: components["schemas"]["ValidationIssueRecord"][];
+            /**
+             * Ok
+             * @default false
+             * @constant
+             */
+            ok: false;
+        };
         /** TestListResponse */
         TestListResponse: {
             /** Items */
@@ -877,6 +922,13 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** ValidationIssueRecord */
+        ValidationIssueRecord: {
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
         };
         /** WeaknessLinkListResponse */
         WeaknessLinkListResponse: {
@@ -1622,6 +1674,39 @@ export interface operations {
             };
         };
     };
+    import_test_tests_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": unknown;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRecord"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestImportErrorReport"];
+                };
+            };
+        };
+    };
     get_test_tests__test_id__get: {
         parameters: {
             query?: {
@@ -1772,6 +1857,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttemptRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_test_tests__test_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRecord"];
                 };
             };
             /** @description Validation Error */
