@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { WritingContent } from '../generated/schema.ts'
+import { StudyTimerPauseButton, StudyTimerPausedOverlay } from '../exam/StudyTimerControls.tsx'
+import { useStudyTimerPause } from '../exam/useStudyTimerPause.ts'
 import { ExamTimer } from '../reading/ExamTimer.tsx'
 import { Task1PromptPane, Task2PromptPane } from './ChartPane.tsx'
 import {
@@ -27,6 +29,11 @@ type WritingPlayerProps = {
   onAutosave: (answers: Record<string, unknown>) => Promise<void>
   onSubmit: (answers: Record<string, unknown>) => Promise<WritingSubmitResult>
   preview?: boolean
+  timerPaused?: boolean
+  timerPausedMs?: number
+  timerPauseStartedAt?: string | null
+  onPause?: () => Promise<void>
+  onResume?: () => Promise<void>
 }
 
 function restoreDraft(
@@ -56,6 +63,11 @@ export function WritingPlayer({
   onAutosave,
   onSubmit,
   preview = false,
+  timerPaused = false,
+  timerPausedMs = 0,
+  timerPauseStartedAt = null,
+  onPause,
+  onResume,
 }: WritingPlayerProps) {
   const [draft, setDraft] = useState<WritingDraft>(() =>
     restoreDraft(attemptId, initialAnswers, preview),
@@ -67,6 +79,14 @@ export function WritingPlayer({
   const [submitError, setSubmitError] = useState<string | null>(null)
   const skipNextSave = useRef(true)
   const latestDraft = useRef(draft)
+  const studyTimer = useStudyTimerPause({
+    preview,
+    timerPaused,
+    timerPausedMs,
+    timerPauseStartedAt,
+    onPause,
+    onResume,
+  })
 
   useEffect(() => {
     latestDraft.current = draft
@@ -103,7 +123,7 @@ export function WritingPlayer({
       skipNextSave.current = false
       return
     }
-    if (submitted) {
+    if (submitted || studyTimer.paused) {
       return
     }
     const handle = window.setTimeout(() => {
@@ -114,7 +134,7 @@ export function WritingPlayer({
         .catch(() => setSaveState('error'))
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(handle)
-  }, [draft, onAutosave, preview, submitted])
+  }, [draft, onAutosave, preview, submitted, studyTimer.paused])
 
   function setEssay(task: WritingTaskId, value: string) {
     updateDraft((currentDraft) => ({
@@ -187,7 +207,20 @@ export function WritingPlayer({
                     ? 'Save failed'
                     : 'Draft'}
           </p>
-          <ExamTimer durationSec={durationSec} startedAt={startedAt} />
+          <ExamTimer
+            durationSec={durationSec}
+            pauseStartedAt={studyTimer.pauseStartedAt}
+            paused={studyTimer.paused}
+            pausedMs={studyTimer.pausedMs}
+            startedAt={startedAt}
+          />
+          {studyTimer.enabled ? (
+            <StudyTimerPauseButton
+              busy={studyTimer.busy}
+              onPause={() => void studyTimer.pause()}
+              paused={studyTimer.paused}
+            />
+          ) : null}
           {preview ? null : (
             <button
               className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
@@ -250,6 +283,13 @@ export function WritingPlayer({
           </div>
         </section>
       </div>
+
+      <StudyTimerPausedOverlay
+        busy={studyTimer.busy}
+        error={studyTimer.error}
+        onResume={() => void studyTimer.resume()}
+        paused={studyTimer.paused}
+      />
 
       {confirmOpen ? (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-neutral-900/20 px-6 backdrop-blur-sm">

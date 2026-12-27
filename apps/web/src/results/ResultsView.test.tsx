@@ -16,6 +16,9 @@ const readingAttempt: AttemptRecord = {
   submitted_at: '2026-12-27T11:00:00Z',
   reviewed_at: '2026-12-27T11:00:00Z',
   updated_at: '2026-12-27T11:00:00Z',
+  timer_paused: false,
+  timer_paused_ms: 0,
+  timer_pause_started_at: null,
   test: {
     id: '22222222-2222-2222-2222-222222222222',
     slug: 'synthetic-reading-001',

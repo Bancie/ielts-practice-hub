@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from 'react-router'
 import {
   autosaveSpeakingAttempt,
   getAttempt,
+  pauseAttempt,
+  resumeAttempt,
   speakingContentFromAttempt,
   submitSpeakingAttempt,
 } from '../api/speaking.ts'
@@ -85,6 +87,12 @@ export function SpeakingExamPage() {
       onAutosave={async (payload) => {
         await autosaveSpeakingAttempt(attemptId, payload)
       }}
+      onPause={async () => {
+        await pauseAttempt(attemptId)
+      }}
+      onResume={async () => {
+        await resumeAttempt(attemptId)
+      }}
       onSubmit={async (payload) => {
         const submitted = await submitSpeakingAttempt(attemptId, payload)
         clearDraft(attemptId)
@@ -95,6 +103,9 @@ export function SpeakingExamPage() {
       }}
       speaking={speaking}
       startedAt={attempt.started_at}
+      timerPaused={attempt.timer_paused}
+      timerPausedMs={attempt.timer_paused_ms}
+      timerPauseStartedAt={attempt.timer_pause_started_at}
       title={attempt.test?.title ?? 'Speaking test'}
     />
   )

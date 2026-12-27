@@ -4,6 +4,8 @@ import {
   autosaveAttempt,
   getAttempt,
   listeningContentFromAttempt,
+  pauseAttempt,
+  resumeAttempt,
   submitAttempt,
 } from '../api/listening.ts'
 import { clearDraft, lastAttemptStorageKey } from '../listening/draftStorage.ts'
@@ -86,6 +88,12 @@ export function ListeningExamPage() {
       onAutosave={async (answers) => {
         await autosaveAttempt(attemptId, answers)
       }}
+      onPause={async () => {
+        await pauseAttempt(attemptId)
+      }}
+      onResume={async () => {
+        await resumeAttempt(attemptId)
+      }}
       onSubmit={async (answers) => {
         const submitted = await submitAttempt(attemptId, answers)
         clearDraft(attemptId)
@@ -98,6 +106,9 @@ export function ListeningExamPage() {
         }
       }}
       startedAt={attempt.started_at}
+      timerPaused={attempt.timer_paused}
+      timerPausedMs={attempt.timer_paused_ms}
+      timerPauseStartedAt={attempt.timer_pause_started_at}
       title={attempt.test?.title ?? 'Listening test'}
     />
   )

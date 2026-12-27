@@ -51,6 +51,16 @@ export async function submitAttempt(
   return readJson<AttemptRecord>(response, 'Unable to submit this attempt.')
 }
 
+export async function pauseAttempt(attemptId: string): Promise<AttemptRecord> {
+  const response = await apiFetch(`/attempts/${attemptId}/pause`, { method: 'POST' })
+  return readJson<AttemptRecord>(response, 'Unable to pause this attempt.')
+}
+
+export async function resumeAttempt(attemptId: string): Promise<AttemptRecord> {
+  const response = await apiFetch(`/attempts/${attemptId}/resume`, { method: 'POST' })
+  return readJson<AttemptRecord>(response, 'Unable to resume this attempt.')
+}
+
 export function readingContentFromAttempt(attempt: AttemptRecord): ReadingContent {
   const payload = attempt.test?.payload as { reading?: ReadingContent } | undefined
   if (!payload?.reading) {

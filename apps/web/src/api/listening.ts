@@ -5,7 +5,7 @@ import type {
   TestListResponse,
   TestRecord,
 } from '../generated/schema.ts'
-import { autosaveAttempt, getAttempt, submitAttempt } from './reading.ts'
+import { autosaveAttempt, getAttempt, pauseAttempt, resumeAttempt, submitAttempt } from './reading.ts'
 
 async function readJson<T>(response: Response, fallback: string): Promise<T> {
   if (response.status === 401) {
@@ -36,4 +36,4 @@ export function listeningContentFromAttempt(attempt: AttemptRecord): ListeningCo
   return payload.listening
 }
 
-export { autosaveAttempt, getAttempt, submitAttempt }
+export { autosaveAttempt, getAttempt, pauseAttempt, resumeAttempt, submitAttempt }

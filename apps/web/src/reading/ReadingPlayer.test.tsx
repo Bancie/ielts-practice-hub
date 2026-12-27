@@ -125,6 +125,26 @@ describe('ReadingPlayer', () => {
     expect(onAutosave.mock.calls[0][0]).toMatchObject({ '3': 'TRUE' })
   })
 
+  it('pauses and resumes the study timer', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const onPause = vi.fn().mockResolvedValue(undefined)
+    const onResume = vi.fn().mockResolvedValue(undefined)
+    renderPlayer({ onPause, onResume })
+
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(onPause).toHaveBeenCalledTimes(1)
+    expect(await screen.findByRole('heading', { name: 'Study timer stopped' })).toBeInTheDocument()
+    const pausedTimer = screen.getByTestId('exam-timer').textContent
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(screen.getByTestId('exam-timer')).toHaveTextContent(pausedTimer ?? '')
+
+    await user.click(screen.getByRole('button', { name: 'Resume' }))
+    expect(onResume).toHaveBeenCalledTimes(1)
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Study timer stopped' })).not.toBeInTheDocument()
+    })
+  })
+
   it('submits answers and shows the raw score', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     const { onSubmit } = renderPlayer()

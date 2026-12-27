@@ -7,6 +7,8 @@ import {
   saveDraft,
 } from './draftStorage.ts'
 import { DiagramFigure } from './DiagramLabelQuestion.tsx'
+import { StudyTimerPauseButton, StudyTimerPausedOverlay } from '../exam/StudyTimerControls.tsx'
+import { useStudyTimerPause } from '../exam/useStudyTimerPause.ts'
 import { ExamTimer } from './ExamTimer.tsx'
 import { PassagePane } from './PassagePane.tsx'
 import { QuestionNavigator } from './QuestionNavigator.tsx'
@@ -35,6 +37,11 @@ type ReadingPlayerProps = {
   onAutosave: (answers: Record<string, unknown>) => Promise<void>
   onSubmit: (answers: Record<string, unknown>) => Promise<SubmitResult>
   preview?: boolean
+  timerPaused?: boolean
+  timerPausedMs?: number
+  timerPauseStartedAt?: string | null
+  onPause?: () => Promise<void>
+  onResume?: () => Promise<void>
 }
 
 function createId(): string {
@@ -70,6 +77,11 @@ export function ReadingPlayer({
   onAutosave,
   onSubmit,
   preview = false,
+  timerPaused = false,
+  timerPausedMs = 0,
+  timerPauseStartedAt = null,
+  onPause,
+  onResume,
 }: ReadingPlayerProps) {
   const questions = useMemo(() => flattenQuestions(reading), [reading])
   const [draft, setDraft] = useState<ReadingDraft>(() =>
@@ -82,6 +94,14 @@ export function ReadingPlayer({
   const [submitError, setSubmitError] = useState<string | null>(null)
   const skipNextSave = useRef(true)
   const latestDraft = useRef(draft)
+  const studyTimer = useStudyTimerPause({
+    preview,
+    timerPaused,
+    timerPausedMs,
+    timerPauseStartedAt,
+    onPause,
+    onResume,
+  })
 
   useEffect(() => {
     latestDraft.current = draft
@@ -116,7 +136,7 @@ export function ReadingPlayer({
       skipNextSave.current = false
       return
     }
-    if (result) {
+    if (result || studyTimer.paused) {
       return
     }
     const handle = window.setTimeout(() => {
@@ -127,7 +147,7 @@ export function ReadingPlayer({
         .catch(() => setSaveState('error'))
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(handle)
-  }, [draft, onAutosave, preview, result])
+  }, [draft, onAutosave, preview, result, studyTimer.paused])
 
   function setAnswer(questionNumber: number, value: AnswerValue) {
     updateDraft((currentDraft) => ({
@@ -207,7 +227,20 @@ export function ReadingPlayer({
                     ? 'Save failed'
                     : 'Draft'}
           </p>
-          <ExamTimer durationSec={durationSec} startedAt={startedAt} />
+          <ExamTimer
+            durationSec={durationSec}
+            pauseStartedAt={studyTimer.pauseStartedAt}
+            paused={studyTimer.paused}
+            pausedMs={studyTimer.pausedMs}
+            startedAt={startedAt}
+          />
+          {studyTimer.enabled ? (
+            <StudyTimerPauseButton
+              busy={studyTimer.busy}
+              onPause={() => void studyTimer.pause()}
+              paused={studyTimer.paused}
+            />
+          ) : null}
           {preview ? null : (
             <button
               className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
@@ -294,6 +327,13 @@ export function ReadingPlayer({
         currentQuestion={current?.question.number ?? 1}
         onSelect={selectQuestion}
         questionNumbers={questions.map((item) => item.question.number)}
+      />
+
+      <StudyTimerPausedOverlay
+        busy={studyTimer.busy}
+        error={studyTimer.error}
+        onResume={() => void studyTimer.resume()}
+        paused={studyTimer.paused}
       />
 
       {confirmOpen ? (
