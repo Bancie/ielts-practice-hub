@@ -5,8 +5,11 @@ description = "IELTS Practice Hub API"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.14",
     "fastapi>=0.168.5",
+    "psycopg[binary]>=3.2",
     "pydantic>=2.14.4",
+    "sqlalchemy>=2.0",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -21,16 +24,20 @@ dev = [
     "ruff>=0.17.8",
 ]
 
+[project.scripts]
+ielts-seed = "ielts_api.seed:main"
+
 [tool.fastapi]
 entrypoint = "ielts_api.main:app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+python_classes = []
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", "tests"]
+src = ["src", "tests", "alembic"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,78 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "public-sample-reading-001",
+    "skill": "reading",
+    "source": "synthetic",
+    "title": "Public sample reading test",
+    "duration_sec": 3600,
+    "mode": "academic"
+  },
+  "reading": {
+    "passages": [
+      {
+        "passage_number": 1,
+        "title": "Urban gardens",
+        "text": "A community garden opened beside the public library. Volunteers planted vegetables in spring and shared the harvest with nearby residents.",
+        "question_groups": [
+          {
+            "type": "identifying_information",
+            "instruction": "Do the following statements agree with the information in the text?",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 1,
+                "prompt": "The garden opened in spring.",
+                "options": ["TRUE", "FALSE", "NOT GIVEN"],
+                "answer_key": "TRUE",
+                "accepted_variants": ["true", "T"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "passage_number": 2,
+        "title": "Night trains",
+        "text": "Overnight rail routes returned after a long pause. Passengers used the night trains to avoid daytime traffic and hotel costs.",
+        "question_groups": [
+          {
+            "type": "matching_headings",
+            "instruction": "Choose the correct heading for the paragraph.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 2,
+                "prompt": "Paragraph A",
+                "options": ["i A slow revival", "ii Ticket prices", "iii Night routes"],
+                "answer_key": "iii",
+                "accepted_variants": ["III"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "passage_number": 3,
+        "title": "Coral surveys",
+        "text": "Divers recorded water temperature at each reef site before counting fish. The survey helped researchers compare healthy and damaged coral.",
+        "question_groups": [
+          {
+            "type": "sentence_completion",
+            "instruction": "Complete the sentence. Write NO MORE THAN TWO WORDS.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 3,
+                "prompt": "Divers recorded the ______ of each site.",
+                "options": null,
+                "answer_key": "water temperature",
+                "accepted_variants": ["Water Temperature"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
