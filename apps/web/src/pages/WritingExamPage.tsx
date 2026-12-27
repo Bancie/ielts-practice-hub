@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import {
   autosaveAttempt,
   getAttempt,
@@ -74,24 +74,7 @@ export function WritingExamPage() {
   }
 
   if (attempt.status !== 'in_progress') {
-    return (
-      <main className="flex min-h-svh items-center justify-center px-6 py-16">
-        <section className="w-full max-w-lg rounded-[28px] border border-white/70 bg-white/70 p-10 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
-          <p className="text-sm font-medium tracking-[0.18em] text-neutral-500 uppercase">
-            Writing submitted
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-neutral-900">
-            {attempt.test?.title ?? 'Writing test'}
-          </h1>
-          <p className="mt-6 text-base leading-7 text-neutral-600">
-            This attempt is marked for review. Writing is not graded in the app.
-          </p>
-          <Link className="mt-8 inline-block text-sm text-neutral-500" to="/writing">
-            Back to Writing
-          </Link>
-        </section>
-      </main>
-    )
+    return <Navigate replace to={`/attempts/${attemptId}/results`} />
   }
 
   return (

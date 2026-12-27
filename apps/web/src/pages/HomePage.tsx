@@ -37,6 +37,11 @@ export function HomePage() {
           A calm, computer-based space for Listening, Reading, Writing, and
           Speaking practice.
         </p>
+        <p className="mt-6">
+          <Link className="text-sm text-neutral-500 hover:text-neutral-800" to="/results">
+            View results
+          </Link>
+        </p>
         <ul className="mt-8 flex flex-wrap gap-2">
           {skills.map((skill) => (
             <li key={skill}>

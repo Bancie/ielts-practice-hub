@@ -4,6 +4,8 @@ import { HomePage } from './pages/HomePage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { ReadingExamPage } from './pages/ReadingExamPage.tsx'
 import { ReadingListPage } from './pages/ReadingListPage.tsx'
+import { ResultsListPage } from './pages/ResultsListPage.tsx'
+import { ResultsPage } from './pages/ResultsPage.tsx'
 import { WritingExamPage } from './pages/WritingExamPage.tsx'
 import { WritingListPage } from './pages/WritingListPage.tsx'
 
@@ -17,6 +19,8 @@ function App() {
         <Route path="/reading/attempts/:attemptId" element={<ReadingExamPage />} />
         <Route path="/writing" element={<WritingListPage />} />
         <Route path="/writing/attempts/:attemptId" element={<WritingExamPage />} />
+        <Route path="/results" element={<ResultsListPage />} />
+        <Route path="/attempts/:attemptId/results" element={<ResultsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

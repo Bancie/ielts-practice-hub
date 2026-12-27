@@ -38,6 +38,10 @@ def test_openapi_exposes_four_skill_models() -> None:
         "TestRecord",
         "AttemptRecord",
         "AttemptAnswersRequest",
+        "ReviewRecord",
+        "ReviewWriteRequest",
+        "WeaknessLinkRecord",
+        "WeaknessLinkWrite",
     ):
         assert name in schemas
 
