@@ -18,7 +18,7 @@ Personal computer-based IELTS practice hub for Listening, Reading, Writing, and 
 
 ## Database and auth
 
-Copy `.env.example` and set `DATABASE_URL`, `AUTH_SECRET`, `AUTH_PASSWORD_HASH`, and `CORS_ORIGINS` in the environment. Then, from `apps/api`:
+Copy `.env.example` and set `DATABASE_URL`, `AUTH_SECRET`, and `CORS_ORIGINS` in the environment. Password login needs `AUTH_PASSWORD_HASH`. Google Sign-In needs `GOOGLE_CLIENT_ID` and `ALLOWED_EMAILS`. Then, from `apps/api`:
 
 ```bash
 uv run alembic upgrade head
@@ -28,7 +28,7 @@ uv run python -m ielts_api.hash_password
 
 Put the bcrypt hash in `.env` inside single quotes so `$` characters are preserved.
 
-Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Reading** or **Writing** to take a published test in the split-screen player. After submit, open **View results** to see the score, mistakes, Writing criteria, and recommended book + Unit review.
+Sign in at `/login`. The page reads `GET /auth/config`, shows Google Sign-In when it is enabled, and shows the password form only when password login is enabled. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Reading** or **Writing** to take a published test in the split-screen player. After submit, open **View results** to see the score, mistakes, Writing criteria, and recommended book + Unit review.
 
 ## Schema types
 
@@ -63,7 +63,10 @@ Set these variables in Railway only. Never commit real values.
 
 - `DATABASE_URL` — Neon Postgres URL. Prefer the direct (non-pooler) URL so Alembic can run.
 - `AUTH_SECRET` — long random secret.
-- `AUTH_PASSWORD_HASH` — bcrypt hash from `uv run python -m ielts_api.hash_password`.
+- `AUTH_PASSWORD_HASH` — optional bcrypt hash from `uv run python -m ielts_api.hash_password`. Leave empty to disable password login.
+- `GOOGLE_CLIENT_ID` — Google OAuth 2.0 Web client ID. Add the Railway web origin to the authorized JavaScript origins.
+- `ALLOWED_EMAILS` — comma-separated Google emails allowed to sign in. The API enforces this allowlist.
+- `BOT_API_TOKEN` — optional static Bearer token for the English Coach bot.
 - `CORS_ORIGINS` — `https://<web-service>.up.railway.app` (comma-separated if you add more origins).
 - `AUTH_TOKEN_EXPIRE_MINUTES` — optional, default `720`.
 

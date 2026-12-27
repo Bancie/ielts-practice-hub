@@ -11,7 +11,7 @@ Contributor rules for humans and coding agents working in `Bancie/ielts-practice
 - Media: Neon Object Storage for audio and images.
 - Deploy both apps on Railway.
 - OpenAPI to TypeScript generation keeps frontend and backend types aligned. Run `./scripts/generate-types.sh` after API schema changes and commit `apps/web/src/generated`.
-- Auth: single personal account, JWT Bearer token, CORS config. Login is `POST /auth/login`. All other API routes except `/health` require `Authorization: Bearer <token>`. Read `AUTH_SECRET`, `AUTH_PASSWORD_HASH`, and `CORS_ORIGINS` from the environment.
+- Auth: single personal account, JWT Bearer token, CORS config. Public routes are `/health`, `/auth/config`, `/auth/login`, and `/auth/google`. Google Sign-In is verified on the backend against `ALLOWED_EMAILS`. Password login stays available when `AUTH_PASSWORD_HASH` is set. All other API routes require `Authorization: Bearer <token>`, accepting either a user JWT or optional `BOT_API_TOKEN`. Read `AUTH_SECRET`, `AUTH_PASSWORD_HASH`, `GOOGLE_CLIENT_ID`, `ALLOWED_EMAILS`, `BOT_API_TOKEN`, and `CORS_ORIGINS` from the environment.
 - Bot review is on-demand. The bot reads `submitted` attempts through the Neon MCP, scores them, runs `doc-rag` for book + Unit recommendations, and writes `reviews` and `weakness_links`. No webhook in the MVP.
 - No Anki in this project.
 
