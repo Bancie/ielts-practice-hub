@@ -64,6 +64,7 @@ Every change must pass these gates before a pull request is ready:
 
 - `npm run lint`
 - `npm run typecheck`
+- `npm run test`
 - `npm run build`
 
 **API (`apps/api`)**

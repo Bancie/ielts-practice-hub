@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { clearAccessToken } from '../auth/session.ts'
 
 const skills = ['Listening', 'Reading', 'Writing', 'Speaking'] as const
@@ -39,11 +39,19 @@ export function HomePage() {
         </p>
         <ul className="mt-8 flex flex-wrap gap-2">
           {skills.map((skill) => (
-            <li
-              key={skill}
-              className="rounded-full border border-white/80 bg-white/70 px-3 py-1 text-sm text-neutral-700"
-            >
-              {skill}
+            <li key={skill}>
+              {skill === 'Reading' ? (
+                <Link
+                  className="inline-flex rounded-full border border-white/80 bg-white/70 px-3 py-1 text-sm text-neutral-700 transition hover:bg-white"
+                  to="/reading"
+                >
+                  {skill}
+                </Link>
+              ) : (
+                <span className="inline-flex rounded-full border border-white/80 bg-white/70 px-3 py-1 text-sm text-neutral-700">
+                  {skill}
+                </span>
+              )}
             </li>
           ))}
         </ul>
