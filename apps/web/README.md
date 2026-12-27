@@ -17,4 +17,4 @@ Unauthenticated visits redirect to `/login`. After a successful login, the JWT i
 
 Open Reading from the hub to start a published test. The player keeps the passage on the left and questions on the right, auto-saves answers to `localStorage` and the API, and restores the draft after a refresh.
 
-On Railway, set `VITE_API_BASE_URL` to the public API origin before the web build. `GET /health` is a static file used by the Railway healthcheck.
+On Railway, set `VITE_API_BASE_URL` to the public API origin before the web build. `GET /health` is used by the Railway healthcheck.
