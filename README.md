@@ -28,7 +28,7 @@ uv run python -m ielts_api.hash_password
 
 Put the bcrypt hash in `.env` inside single quotes so `$` characters are preserved.
 
-Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token.
+Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Reading** to take a published test in the split-screen player.
 
 ## Schema types
 
