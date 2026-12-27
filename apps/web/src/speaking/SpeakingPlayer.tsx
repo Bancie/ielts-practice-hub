@@ -41,13 +41,15 @@ type SpeakingPlayerProps = {
   onSubmit: (payload: SpeakingSavePayload) => Promise<SpeakingSubmitResult>
   createRecorder?: () => Promise<RecorderSession>
   uploadClip?: (clip: RecordedClip) => Promise<UploadedRecording>
+  preview?: boolean
 }
 
 function restoreDraft(
   attemptId: string,
   initialAnswers: Record<string, unknown>,
+  preview = false,
 ): SpeakingDraft {
-  const local = loadDraft(attemptId)
+  const local = preview ? null : loadDraft(attemptId)
   if (local) {
     return local
   }
@@ -89,8 +91,11 @@ export function SpeakingPlayer({
   onSubmit,
   createRecorder = startBrowserRecording,
   uploadClip = uploadSpeakingRecording,
+  preview = false,
 }: SpeakingPlayerProps) {
-  const [draft, setDraft] = useState<SpeakingDraft>(() => restoreDraft(attemptId, initialAnswers))
+  const [draft, setDraft] = useState<SpeakingDraft>(() =>
+    restoreDraft(attemptId, initialAnswers, preview),
+  )
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -144,10 +149,16 @@ export function SpeakingPlayer({
   }
 
   useEffect(() => {
+    if (preview) {
+      return
+    }
     saveDraft(attemptId, draft)
-  }, [attemptId, draft])
+  }, [attemptId, draft, preview])
 
   useEffect(() => {
+    if (preview) {
+      return
+    }
     if (skipNextSave.current) {
       skipNextSave.current = false
       return
@@ -162,7 +173,7 @@ export function SpeakingPlayer({
         .catch(() => setSaveState('error'))
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(handle)
-  }, [draft, onAutosave, submitted])
+  }, [draft, onAutosave, preview, submitted])
 
   const part1Prompts = speaking.part1_prompts
   const part3Prompts = speaking.part3_discussion
@@ -372,13 +383,15 @@ export function SpeakingPlayer({
         </div>
         <div className="flex items-center gap-3">
           <p className="text-sm text-neutral-500">
-            {saveState === 'saving'
-              ? 'Saving…'
-              : saveState === 'saved'
-                ? 'Saved'
-                : saveState === 'error'
-                  ? 'Save failed'
-                  : 'Draft'}
+            {preview
+              ? 'Preview'
+              : saveState === 'saving'
+                ? 'Saving…'
+                : saveState === 'saved'
+                  ? 'Saved'
+                  : saveState === 'error'
+                    ? 'Save failed'
+                    : 'Draft'}
           </p>
           <p
             className="rounded-full border border-white/80 bg-white/80 px-3 py-1 font-medium tabular-nums text-neutral-800"
@@ -387,13 +400,15 @@ export function SpeakingPlayer({
             {formatTimer(partTimer)}
           </p>
           <ExamTimer durationSec={durationSec} startedAt={startedAt} />
-          <button
-            className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
-            onClick={() => setConfirmOpen(true)}
-            type="button"
-          >
-            Submit
-          </button>
+          {preview ? null : (
+            <button
+              className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+              onClick={() => setConfirmOpen(true)}
+              type="button"
+            >
+              Submit
+            </button>
+          )}
         </div>
       </header>
 

@@ -40,6 +40,8 @@ All other routes, including `/schema/v1`, require `Authorization: Bearer <token>
 ## Tests and attempts
 
 - `POST /tests` creates a test from a schema v1 document. Default status is `draft`.
+- `POST /tests/import` accepts a raw schema v1 document or `{ "document": ... }`, always stores a `draft`, and returns field-level errors when validation fails.
+- `POST /tests/{id}/publish` moves a draft to `published` after re-validating the stored payload.
 - `GET /tests` lists published tests. Pass `status=all` to include drafts.
 - `GET /tests/{id}` hides answer keys on published tests unless `include_keys=true`.
 - `POST /tests/{id}/attempts` starts a Listening, Reading, Writing, or Speaking attempt.

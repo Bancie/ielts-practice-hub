@@ -1,28 +1,36 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ielts_api.api_models import (
     TestCreateRequest,
+    TestImportErrorReport,
     TestListResponse,
     TestListStatus,
     TestPatchRequest,
     TestRecord,
     TestReplaceRequest,
+    ValidationIssueRecord,
 )
 from ielts_api.db.enums import TestStatus
 from ielts_api.db.models import Attempt, Test
 from ielts_api.db.session import get_db
 from ielts_api.payloads import learner_payload
 from ielts_api.schema.enums import Skill, TestMode
-from ielts_api.schema.validator import SchemaValidationError, validate_test_document
+from ielts_api.schema.validator import (
+    SchemaValidationError,
+    ValidationIssue,
+    collect_validation_issues,
+    validate_test_document,
+)
 from ielts_api.storage import MediaStorage, get_optional_media_storage, validate_saved_media
 
 router = APIRouter(prefix="/tests", tags=["tests"])
@@ -56,6 +64,43 @@ def _validated_document(payload: dict) -> dict:
     except SchemaValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return document.model_dump(mode="json")
+
+
+def _issue_records(issues: list[ValidationIssue]) -> list[ValidationIssueRecord]:
+    return [ValidationIssueRecord(field=issue.field, message=issue.message) for issue in issues]
+
+
+def _import_error_response(issues: list[ValidationIssue]) -> JSONResponse:
+    report = TestImportErrorReport(errors=_issue_records(issues))
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        content=report.model_dump(),
+    )
+
+
+def _unwrap_import_payload(
+    payload: Any,
+) -> tuple[Any, dict[str, Any] | None, list[ValidationIssue]]:
+    if not isinstance(payload, dict):
+        return payload, None, []
+    if "document" in payload and "meta" not in payload and "schema_version" not in payload:
+        issues: list[ValidationIssue] = []
+        extra = sorted(set(payload) - {"document", "media_refs"})
+        if extra:
+            issues.append(
+                ValidationIssue(
+                    field="document",
+                    message=f"Unexpected import fields: {', '.join(extra)}",
+                )
+            )
+        media_refs = payload.get("media_refs")
+        if media_refs is not None and not isinstance(media_refs, dict):
+            issues.append(
+                ValidationIssue(field="media_refs", message="media_refs must be a JSON object")
+            )
+            media_refs = None
+        return payload.get("document"), media_refs, issues
+    return payload, None, []
 
 
 def _apply_document(test: Test, payload: dict) -> None:
@@ -103,6 +148,52 @@ def list_tests(
     )
 
 
+@router.post(
+    "/import",
+    response_model=TestRecord,
+    status_code=status.HTTP_201_CREATED,
+    responses={422: {"model": TestImportErrorReport}},
+)
+def import_test(
+    session: DbSession,
+    storage: OptionalMediaStorage,
+    payload: Annotated[Any, Body()],
+) -> TestRecord | JSONResponse:
+    document_payload, media_refs, issues = _unwrap_import_payload(payload)
+    issues.extend(collect_validation_issues(document_payload))
+    if issues:
+        return _import_error_response(issues)
+
+    document = _validated_document(document_payload)
+    try:
+        validate_saved_media(document, media_refs, storage=storage)
+    except HTTPException as exc:
+        if exc.status_code in {
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+        }:
+            return _import_error_response(
+                [ValidationIssue(field="media_refs", message=str(exc.detail))]
+            )
+        raise
+
+    test = Test()
+    _apply_document(test, document)
+    test.media_refs = media_refs
+    _set_status(test, TestStatus.DRAFT)
+    session.add(test)
+    try:
+        session.flush()
+    except IntegrityError as exc:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A test with this slug already exists",
+        ) from exc
+    session.refresh(test)
+    return serialize_test(test, include_keys=True)
+
+
 @router.post("", response_model=TestRecord, status_code=status.HTTP_201_CREATED)
 def create_test(
     payload: TestCreateRequest,
@@ -124,6 +215,27 @@ def create_test(
             status_code=status.HTTP_409_CONFLICT,
             detail="A test with this slug already exists",
         ) from exc
+    session.refresh(test)
+    return serialize_test(test, include_keys=True)
+
+
+@router.post("/{test_id}/publish", response_model=TestRecord)
+def publish_test(test_id: UUID, session: DbSession, storage: OptionalMediaStorage) -> TestRecord:
+    test = _get_test(session, test_id)
+    if test.status == TestStatus.PUBLISHED:
+        return serialize_test(test, include_keys=True)
+
+    issues = collect_validation_issues(test.payload)
+    if issues:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=TestImportErrorReport(errors=_issue_records(issues)).model_dump(),
+        )
+    document = _validated_document(test.payload)
+    validate_saved_media(document, test.media_refs, storage=storage)
+    _apply_document(test, document)
+    _set_status(test, TestStatus.PUBLISHED)
+    session.flush()
     session.refresh(test)
     return serialize_test(test, include_keys=True)
 

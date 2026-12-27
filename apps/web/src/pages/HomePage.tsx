@@ -37,9 +37,12 @@ export function HomePage() {
           A calm, computer-based space for Listening, Reading, Writing, and
           Speaking practice.
         </p>
-        <p className="mt-6">
+        <p className="mt-6 flex flex-wrap gap-4">
           <Link className="text-sm text-neutral-500 hover:text-neutral-800" to="/results">
             View results
+          </Link>
+          <Link className="text-sm text-neutral-500 hover:text-neutral-800" to="/library">
+            Import tests
           </Link>
         </p>
         <ul className="mt-8 flex flex-wrap gap-2">

@@ -7,7 +7,11 @@ import pytest
 
 from conftest import load_fixture
 from ielts_api.schema.enums import LISTENING_QUESTION_TYPES, READING_QUESTION_TYPES
-from ielts_api.schema.validator import SchemaValidationError, validate_test_document
+from ielts_api.schema.validator import (
+    SchemaValidationError,
+    collect_validation_issues,
+    validate_test_document,
+)
 
 
 def test_official_listening_types_are_enumerated() -> None:
@@ -190,3 +194,17 @@ def test_duplicate_question_numbers_are_rejected(
     payload["listening"]["parts"][1]["question_groups"][0]["questions"][0]["number"] = 1
     with pytest.raises(SchemaValidationError, match="contiguous"):
         validate_test_document(payload)
+
+
+def test_collect_validation_issues_reports_fields() -> None:
+    payload = load_fixture("reading_broken_numbering.json")
+    issues = collect_validation_issues(payload)
+    assert issues
+    assert any(issue.field.endswith(".number") for issue in issues)
+    assert any("contiguous" in issue.message for issue in issues)
+
+
+def test_collect_validation_issues_accepts_valid_reading(
+    reading_valid: dict[str, Any],
+) -> None:
+    assert collect_validation_issues(reading_valid) == []
