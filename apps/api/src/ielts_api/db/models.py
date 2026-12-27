@@ -202,6 +202,37 @@ class WeaknessLink(Base):
     attempt: Mapped[Attempt] = relationship(back_populates="weakness_links")
 
 
+class RecurringWeakness(TimestampMixin, Base):
+    __tablename__ = "recurring_weaknesses"
+    __table_args__ = (
+        UniqueConstraint("skill", "question_type", name="uq_recurring_weaknesses_skill_type"),
+        CheckConstraint("attempt_count >= 0", name="ck_recurring_weaknesses_attempt_count"),
+        CheckConstraint(
+            "char_length(question_type) > 0",
+            name="ck_recurring_weaknesses_question_type_present",
+        ),
+        Index("ix_recurring_weaknesses_skill", "skill"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    skill: Mapped[Skill] = mapped_column(SKILL_ENUM, nullable=False)
+    question_type: Mapped[str] = mapped_column(Text, nullable=False)
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    latest_review_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey("reviews.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    latest_attempt_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey("attempts.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    book: Mapped[str | None] = mapped_column(Text, nullable=True)
+    unit: Mapped[str | None] = mapped_column(Text, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class SyncRef(TimestampMixin, Base):
     __tablename__ = "sync_refs"
     __table_args__ = (

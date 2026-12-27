@@ -41,6 +41,10 @@ export default defineRailway(() => {
       TOGGL_ORGANIZATION_ID: preserve(),
       TOGGL_WORKSPACE_ID: preserve(),
       TOGGL_PROJECT_ID: preserve(),
+      LINEAR_API_KEY: preserve(),
+      LINEAR_PROJECT_ID: preserve(),
+      LINEAR_TEAM_ID: preserve(),
+      WEB_APP_URL: preserve(),
       RAILPACK_PYTHON_VERSION: "3.12",
     },
   });

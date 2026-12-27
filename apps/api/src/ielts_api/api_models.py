@@ -173,4 +173,65 @@ class WeaknessLinkListResponse(ApiModel):
     items: list[WeaknessLinkRecord]
 
 
+class RecurringWeaknessRecord(ApiModel):
+    id: UUID
+    skill: Skill
+    question_type: str
+    attempt_count: int
+    latest_attempt_id: UUID | None
+    latest_review_id: UUID | None
+    book: str | None = None
+    unit: str | None = None
+    note: str | None = None
+    linear_issue_id: str | None = None
+    linear_issue_identifier: str | None = None
+    linear_issue_url: str | None = None
+
+
+class RecurringWeaknessListResponse(ApiModel):
+    items: list[RecurringWeaknessRecord]
+    recurring_attempt_threshold: int
+
+
+class SkillTrendPoint(ApiModel):
+    attempt_id: UUID
+    recorded_at: datetime
+    raw_score: float | None = None
+    band_score: float | None = None
+    accuracy: float | None = None
+
+
+class SkillTrend(ApiModel):
+    skill: Skill
+    points: list[SkillTrendPoint]
+
+
+class QuestionTypeTrendPoint(ApiModel):
+    attempt_id: UUID
+    recorded_at: datetime
+    accuracy: float | None = None
+    mistake_count: int = 0
+
+
+class QuestionTypeTrend(ApiModel):
+    skill: Skill
+    question_type: str
+    points: list[QuestionTypeTrendPoint]
+
+
+class ProgressResponse(ApiModel):
+    recurring_attempt_threshold: int
+    linear_configured: bool
+    skills: list[SkillTrend]
+    question_types: list[QuestionTypeTrend]
+    recurring_weaknesses: list[RecurringWeaknessRecord]
+
+
+class LinearSyncResponse(ApiModel):
+    configured: bool
+    created: int
+    linked: int
+    skipped: int
+
+
 TestListStatus = Literal["draft", "published", "all"]
