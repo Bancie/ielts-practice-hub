@@ -9,7 +9,7 @@ uv run ruff check .
 uv run pytest
 ```
 
-Set `DATABASE_URL` from the environment before migrations, seeding, or database tests. Set `AUTH_SECRET`, `AUTH_PASSWORD_HASH`, and `CORS_ORIGINS` before starting the API. See the repository `.env.example`. Do not commit real secrets or connection strings.
+Set `DATABASE_URL` from the environment before migrations, seeding, or database tests. Set `AUTH_SECRET` and `CORS_ORIGINS` before starting the API. `AUTH_PASSWORD_HASH` is optional: leave it empty to disable password login. Set `GOOGLE_CLIENT_ID` and `ALLOWED_EMAILS` together to enable Google Sign-In. Set `BOT_API_TOKEN` if the English Coach bot should call attempts and reviews routes with a static Bearer token. See the repository `.env.example`. Do not commit real secrets or connection strings.
 
 ```bash
 uv run python -m ielts_api.hash_password
@@ -29,9 +29,13 @@ On Railway, the API pre-deploy command runs `uv run alembic upgrade head` and `u
 
 Health check: `GET /health` (public).
 
-Login: `POST /auth/login` with `{"password":"..."}`. Returns a JWT Bearer token.
+Auth config: `GET /auth/config` (public). Returns `google_enabled`, `google_client_id`, and `password_enabled`.
 
-All other routes, including `/schema/v1`, require `Authorization: Bearer <token>`.
+Password login: `POST /auth/login` with `{"password":"..."}`. Returns a JWT Bearer token when `AUTH_PASSWORD_HASH` is set. Returns `403` when password login is disabled.
+
+Google login: `POST /auth/google` with `{"credential":"<google_id_token>"}`. The API verifies the Google ID token, requires a verified email, and checks `ALLOWED_EMAILS` on the server. Allowed accounts receive the same JWT shape as password login. Unknown Google accounts receive `403`.
+
+All other routes, including `/schema/v1`, require `Authorization: Bearer <token>`. A valid user JWT or the optional `BOT_API_TOKEN` is accepted.
 
 ## Tests and attempts
 

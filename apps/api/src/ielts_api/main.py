@@ -1,14 +1,24 @@
-from fastapi import FastAPI, HTTPException, status
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from ielts_api.auth import (
     AuthConfigError,
     BearerAuthMiddleware,
+    GoogleAuthError,
+    GoogleTokenVerifier,
+    authenticate_google_credential,
     create_access_token,
     get_auth_secret,
     get_cors_origins,
+    get_google_client_id,
+    get_google_token_verifier,
     get_password_hash,
+    get_token_expire_seconds,
+    google_auth_enabled,
+    password_auth_enabled,
     verify_password,
 )
 from ielts_api.routers.attempts import router as attempts_router
@@ -27,9 +37,27 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1)
 
 
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(min_length=1)
+
+
+class AuthConfigResponse(BaseModel):
+    google_enabled: bool
+    google_client_id: str | None
+    password_enabled: bool
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    expires_in: int
+
+
+def _token_response() -> TokenResponse:
+    return TokenResponse(
+        access_token=create_access_token(),
+        expires_in=get_token_expire_seconds(),
+    )
 
 
 def create_app() -> FastAPI:
@@ -43,8 +71,22 @@ def create_app() -> FastAPI:
     def health() -> HealthResponse:
         return HealthResponse(status="ok")
 
+    @app.get("/auth/config", response_model=AuthConfigResponse)
+    def auth_config() -> AuthConfigResponse:
+        google_enabled = google_auth_enabled()
+        return AuthConfigResponse(
+            google_enabled=google_enabled,
+            google_client_id=get_google_client_id() if google_enabled else None,
+            password_enabled=password_auth_enabled(),
+        )
+
     @app.post("/auth/login", response_model=TokenResponse)
     def login(payload: LoginRequest) -> TokenResponse:
+        if not password_auth_enabled():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Password login is disabled",
+            )
         try:
             get_auth_secret()
             get_password_hash()
@@ -59,7 +101,31 @@ def create_app() -> FastAPI:
                 detail="Invalid password",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        return TokenResponse(access_token=create_access_token())
+        return _token_response()
+
+    @app.post("/auth/google", response_model=TokenResponse)
+    def google_login(
+        payload: GoogleLoginRequest,
+        verifier: Annotated[GoogleTokenVerifier, Depends(get_google_token_verifier)],
+    ) -> TokenResponse:
+        try:
+            get_auth_secret()
+            authenticate_google_credential(payload.credential, verifier)
+        except AuthConfigError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Authentication is not configured",
+            ) from exc
+        except GoogleAuthError as exc:
+            headers = (
+                {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+            )
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail=str(exc),
+                headers=headers,
+            ) from exc
+        return _token_response()
 
     @app.get("/schema/v1", response_model=SchemaCatalog)
     def get_schema_catalog() -> SchemaCatalog:

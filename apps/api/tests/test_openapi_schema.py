@@ -33,6 +33,8 @@ def test_openapi_exposes_four_skill_models() -> None:
         "ListeningQuestionType",
         "ReadingQuestionType",
         "LoginRequest",
+        "GoogleLoginRequest",
+        "AuthConfigResponse",
         "TokenResponse",
         "TestCreateRequest",
         "TestRecord",
