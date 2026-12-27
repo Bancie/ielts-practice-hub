@@ -1,0 +1,33 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "public-sample-speaking-001",
+    "skill": "speaking",
+    "source": "synthetic",
+    "title": "Public sample speaking test",
+    "duration_sec": 840,
+    "mode": "academic"
+  },
+  "speaking": {
+    "part1_prompts": [
+      "Do you prefer mornings or evenings?",
+      "What kind of music do you listen to?",
+      "How do you usually spend your weekends?"
+    ],
+    "part2": {
+      "topic": "Describe a useful website you use.",
+      "bullets": [
+        "what the website is",
+        "how often you use it",
+        "why it is useful"
+      ],
+      "prep_sec": 60,
+      "speak_sec": 120
+    },
+    "part3_discussion": [
+      "How has the internet changed the way people learn?",
+      "Should schools limit screen time?",
+      "What are the advantages of learning online?"
+    ]
+  }
+}

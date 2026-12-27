@@ -211,4 +211,26 @@ describe('ResultsView', () => {
     expect(screen.getByText('Waiting for review')).toBeInTheDocument()
     expect(screen.queryByText('Estimated band 6.5')).not.toBeInTheDocument()
   })
+
+  it('shows a waiting state when Speaking is submitted without a review', () => {
+    renderResults(
+      {
+        ...writingAttempt,
+        skill: 'speaking',
+        status: 'submitted',
+        band_score: null,
+        test: {
+          ...writingAttempt.test!,
+          skill: 'speaking',
+          title: 'Synthetic speaking sample',
+        },
+      },
+      null,
+    )
+
+    expect(screen.getByText('Speaking result')).toBeInTheDocument()
+    expect(screen.getByText('Waiting for review')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Speaking' })).toBeInTheDocument()
+    expect(screen.queryByText(/Raw score/)).not.toBeInTheDocument()
+  })
 })

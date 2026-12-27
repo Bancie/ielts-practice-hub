@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from ielts_api.media import (
@@ -13,7 +13,12 @@ from ielts_api.media import (
     media_limits,
     new_storage_key,
 )
-from ielts_api.storage import MediaStorage, get_media_storage
+from ielts_api.storage import (
+    LocalMediaStorage,
+    MediaStorage,
+    get_media_storage,
+    local_storage_enabled,
+)
 
 router = APIRouter(prefix="/media", tags=["media"])
 MediaStore = Annotated[MediaStorage, Depends(get_media_storage)]
@@ -123,3 +128,35 @@ def create_media_download(
         download_url=download_url,
         expires_in=DOWNLOAD_EXPIRES_IN,
     )
+
+
+def _local_storage(storage: MediaStorage) -> LocalMediaStorage:
+    if not local_storage_enabled() or not isinstance(storage, LocalMediaStorage):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    return storage
+
+
+@router.put("/objects/{storage_key:path}", include_in_schema=False)
+async def put_local_media_object(
+    storage_key: str,
+    request: Request,
+    storage: MediaStore,
+) -> Response:
+    local = _local_storage(storage)
+    if not is_storage_key(storage_key):
+        raise HTTPException(status_code=422, detail="Invalid media storage key")
+    body = await request.body()
+    local.write_object(storage_key, body)
+    return Response(status_code=status.HTTP_200_OK)
+
+
+@router.get("/objects/{storage_key:path}", include_in_schema=False)
+def get_local_media_object(storage_key: str, storage: MediaStore) -> Response:
+    local = _local_storage(storage)
+    if not is_storage_key(storage_key):
+        raise HTTPException(status_code=422, detail="Invalid media storage key")
+    payload = local.read_object(storage_key)
+    head = local.head_object(storage_key)
+    if payload is None or head is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media object not found")
+    return Response(content=payload, media_type=head.content_type or "application/octet-stream")

@@ -17,12 +17,13 @@ from ielts_api.grading.reading import grade_reading_attempt
 from ielts_api.routers.tests import serialize_test
 from ielts_api.schema.enums import Skill
 from ielts_api.schema.validator import validate_test_document
+from ielts_api.speaking import SpeakingAnswerError, validate_speaking_answers
 from ielts_api.storage import MediaStorage, get_optional_media_storage, validate_saved_media
 
 router = APIRouter(tags=["attempts"])
 DbSession = Annotated[Session, Depends(get_db)]
 OptionalMediaStorage = Annotated[MediaStorage | None, Depends(get_optional_media_storage)]
-SUPPORTED_SKILLS = {Skill.LISTENING, Skill.READING, Skill.WRITING}
+SUPPORTED_SKILLS = {Skill.LISTENING, Skill.READING, Skill.SPEAKING, Skill.WRITING}
 
 
 def _as_float(value: Decimal | None) -> float | None:
@@ -67,7 +68,22 @@ def _require_in_progress(attempt: Attempt) -> None:
         )
 
 
-def _validate_answers(skill: Skill, answers: dict[str, Any]) -> dict[str, Any]:
+def _validate_answers(
+    skill: Skill,
+    answers: dict[str, Any],
+    *,
+    speaking_payload: dict[str, Any] | None = None,
+    require_complete_speaking: bool = False,
+) -> dict[str, Any]:
+    if skill == Skill.SPEAKING:
+        try:
+            return validate_speaking_answers(
+                answers,
+                speaking_payload=speaking_payload,
+                require_complete=require_complete_speaking,
+            )
+        except SpeakingAnswerError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     if skill == Skill.WRITING:
         allowed = {"task1", "task2"}
         extra = set(answers) - allowed
@@ -102,7 +118,7 @@ def create_attempt(test_id: UUID, session: DbSession) -> AttemptRecord:
     if test.skill not in SUPPORTED_SKILLS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only Listening, Reading, and Writing attempts are supported",
+            detail="Only Listening, Reading, Speaking, and Writing attempts are supported",
         )
 
     attempt = Attempt(
@@ -133,7 +149,14 @@ def autosave_attempt(
 ) -> AttemptRecord:
     attempt = _get_attempt(session, attempt_id)
     _require_in_progress(attempt)
-    attempt.answers = _validate_answers(attempt.skill, payload.answers)
+    speaking_payload = None
+    if attempt.skill == Skill.SPEAKING and attempt.test is not None:
+        speaking_payload = (attempt.test.payload or {}).get("speaking")
+    attempt.answers = _validate_answers(
+        attempt.skill,
+        payload.answers,
+        speaking_payload=speaking_payload if isinstance(speaking_payload, dict) else None,
+    )
     media_refs = payload.media_refs if payload.media_refs is not None else attempt.media_refs
     validate_saved_media(attempt.answers, media_refs, storage=storage)
     if payload.media_refs is not None:
@@ -152,8 +175,24 @@ def submit_attempt(
 ) -> AttemptRecord:
     attempt = _get_attempt(session, attempt_id)
     _require_in_progress(attempt)
+    speaking_payload = None
+    if attempt.skill == Skill.SPEAKING and attempt.test is not None:
+        speaking_payload = (attempt.test.payload or {}).get("speaking")
+    speaking_payload = speaking_payload if isinstance(speaking_payload, dict) else None
     if payload is not None and payload.answers is not None:
-        attempt.answers = _validate_answers(attempt.skill, payload.answers)
+        attempt.answers = _validate_answers(
+            attempt.skill,
+            payload.answers,
+            speaking_payload=speaking_payload,
+            require_complete_speaking=attempt.skill == Skill.SPEAKING,
+        )
+    elif attempt.skill == Skill.SPEAKING:
+        attempt.answers = _validate_answers(
+            attempt.skill,
+            attempt.answers,
+            speaking_payload=speaking_payload,
+            require_complete_speaking=True,
+        )
     media_refs = attempt.media_refs
     if payload is not None and payload.media_refs is not None:
         media_refs = payload.media_refs

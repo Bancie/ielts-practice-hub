@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 from fastapi import HTTPException, status
 
 from ielts_api.media import (
+    MIME_EXTENSIONS,
     MediaValidationError,
     assert_stored_object_allowed,
+    is_storage_key,
     iter_media_references,
     validate_media_reference,
 )
@@ -55,6 +58,74 @@ def storage_is_configured() -> bool:
         os.environ.get("AWS_REGION", "").strip(),
     )
     return all(required)
+
+
+def get_local_media_dir() -> Path | None:
+    raw = os.environ.get("LOCAL_MEDIA_DIR", "").strip()
+    if not raw:
+        return None
+    return Path(raw)
+
+
+def local_storage_enabled() -> bool:
+    return get_local_media_dir() is not None and not storage_is_configured()
+
+
+def get_media_public_base_url() -> str:
+    return os.environ.get("MEDIA_PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+
+_EXTENSION_MIME = {extension: mime for mime, extension in MIME_EXTENSIONS.items()}
+_EXTENSION_MIME[".jpeg"] = "image/jpeg"
+
+
+class LocalMediaStorage:
+    def __init__(self, root: Path | None = None) -> None:
+        self._root = root or get_local_media_dir()
+        if self._root is None:
+            raise StorageConfigError("Local media storage is not configured")
+        self._root.mkdir(parents=True, exist_ok=True)
+
+    def _path(self, storage_key: str) -> Path:
+        if not is_storage_key(storage_key):
+            raise MediaValidationError(f"Invalid media storage key {storage_key!r}")
+        return self._root / storage_key
+
+    def presign_upload(
+        self,
+        *,
+        storage_key: str,
+        mime_type: str,
+        byte_size: int,
+        expires_in: int,
+    ) -> str:
+        del mime_type, byte_size, expires_in
+        return f"{get_media_public_base_url()}/media/objects/{storage_key}"
+
+    def presign_download(self, *, storage_key: str, expires_in: int) -> str:
+        del expires_in
+        return f"{get_media_public_base_url()}/media/objects/{storage_key}"
+
+    def head_object(self, storage_key: str) -> ObjectHead | None:
+        path = self._path(storage_key)
+        if not path.is_file():
+            return None
+        extension = path.suffix.lower()
+        return ObjectHead(
+            content_type=_EXTENSION_MIME.get(extension),
+            content_length=path.stat().st_size,
+        )
+
+    def write_object(self, storage_key: str, data: bytes) -> None:
+        path = self._path(storage_key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def read_object(self, storage_key: str) -> bytes | None:
+        path = self._path(storage_key)
+        if not path.is_file():
+            return None
+        return path.read_bytes()
 
 
 class NeonMediaStorage:
@@ -123,19 +194,22 @@ class NeonMediaStorage:
 
 
 def get_media_storage() -> MediaStorage:
-    try:
+    if storage_is_configured():
         return NeonMediaStorage()
-    except StorageConfigError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Media storage is not configured",
-        ) from exc
+    if local_storage_enabled():
+        return LocalMediaStorage()
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Media storage is not configured",
+    )
 
 
 def get_optional_media_storage() -> MediaStorage | None:
-    if not storage_is_configured():
-        return None
-    return NeonMediaStorage()
+    if storage_is_configured():
+        return NeonMediaStorage()
+    if local_storage_enabled():
+        return LocalMediaStorage()
+    return None
 
 
 def validate_saved_media(

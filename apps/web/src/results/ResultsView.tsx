@@ -67,13 +67,18 @@ export function ResultsView({ attempt, review }: ResultsViewProps) {
       ? 'Writing'
       : attempt.skill === 'listening'
         ? 'Listening'
-        : 'Reading'
+        : attempt.skill === 'speaking'
+          ? 'Speaking'
+          : 'Reading'
   const backTo =
     attempt.skill === 'writing'
       ? '/writing'
       : attempt.skill === 'listening'
         ? '/listening'
-        : '/reading'
+        : attempt.skill === 'speaking'
+          ? '/speaking'
+          : '/reading'
+  const botReviewed = attempt.skill === 'writing' || attempt.skill === 'speaking'
   const recommendations = review?.weakness_links ?? []
 
   return (
@@ -94,7 +99,7 @@ export function ResultsView({ attempt, review }: ResultsViewProps) {
             <p className="mt-6 text-base leading-7 text-neutral-600">Waiting for review</p>
           ) : (
             <div className="mt-6">
-              {attempt.skill === 'writing' ? (
+              {botReviewed ? (
                 bandScore != null ? (
                   <p className="text-2xl font-semibold text-neutral-900">
                     Estimated band {formatBand(bandScore)}
