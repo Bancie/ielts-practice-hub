@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from ielts_api.schema.enums import (
     LISTENING_QUESTION_TYPES,
     READING_QUESTION_TYPES,
+    ReadingQuestionType,
     Skill,
 )
 from ielts_api.schema.models import Question, TestDocument
@@ -34,6 +35,7 @@ def validate_test_document(payload: Any) -> TestDocument:
     _validate_skill_payload(document)
     _validate_listening_structure(document)
     _validate_reading_structure(document)
+    _validate_reading_groups(document)
     _validate_question_rules(document)
     return _normalize_document(document)
 
@@ -139,6 +141,20 @@ def _validate_reading_structure(document: TestDocument) -> None:
         raise SchemaValidationError(
             "Reading passage_number values must be 1, 2, 3 in order"
         )
+
+
+def _validate_reading_groups(document: TestDocument) -> None:
+    if document.reading is None:
+        return
+    for passage in document.reading.passages:
+        for group in passage.question_groups:
+            if (
+                group.type == ReadingQuestionType.DIAGRAM_LABEL_COMPLETION
+                and not group.image_url
+            ):
+                raise SchemaValidationError(
+                    "diagram_label_completion groups require image_url"
+                )
 
 
 def _validate_question_rules(document: TestDocument) -> None:

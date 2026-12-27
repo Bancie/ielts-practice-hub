@@ -25,6 +25,13 @@ const CORE_TYPES = new Set<ReadingQuestionType>([
   'short_answer',
 ])
 
+const MATCHING_TYPES = new Set<ReadingQuestionType>([
+  'matching_headings',
+  'matching_information',
+  'matching_features',
+  'matching_sentence_endings',
+])
+
 export function flattenQuestions(reading: ReadingContent): FlatQuestion[] {
   const items: FlatQuestion[] = []
   for (const passage of reading.passages) {
@@ -57,6 +64,76 @@ export function passageForQuestion(
 
 export function isCoreQuestionType(type: ReadingQuestionType): boolean {
   return CORE_TYPES.has(type)
+}
+
+export function isMatchingQuestionType(type: ReadingQuestionType): boolean {
+  return MATCHING_TYPES.has(type)
+}
+
+export function isDiagramQuestionType(type: ReadingQuestionType): boolean {
+  return type === 'diagram_label_completion'
+}
+
+export function matchingBankTitle(type: ReadingQuestionType): string {
+  if (type === 'matching_headings') {
+    return 'List of Headings'
+  }
+  if (type === 'matching_information') {
+    return 'Paragraphs'
+  }
+  if (type === 'matching_features') {
+    return 'List of Features'
+  }
+  if (type === 'matching_sentence_endings') {
+    return 'Sentence Endings'
+  }
+  return 'Options'
+}
+
+export function matchingChoiceValue(option: string): string {
+  const trimmed = option.trim()
+  const roman = /^(xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i)(?=$|[\s.):])/i.exec(trimmed)
+  if (roman) {
+    return roman[1].toLowerCase()
+  }
+  const letter = /^([A-Za-z])(?=$|[\s.):])/.exec(trimmed)
+  if (letter) {
+    return letter[1].toUpperCase()
+  }
+  return trimmed
+}
+
+export function matchingOptions(
+  group: ReadingQuestionGroup,
+  question: Question,
+): string[] {
+  if (question.options && question.options.length > 0) {
+    return question.options
+  }
+  const shared = group.questions.find((item) => item.options && item.options.length > 0)
+  return shared?.options ?? []
+}
+
+export function normalizeMatchingAnswer(
+  value: AnswerValue | undefined,
+  options: string[],
+): string {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return ''
+  }
+  const choice = matchingChoiceValue(value)
+  const match = options.find(
+    (option) => option === value || matchingChoiceValue(option) === choice,
+  )
+  return match ? matchingChoiceValue(match) : choice
+}
+
+export function diagramAltText(imageUrl: string | null | undefined): string {
+  if (!imageUrl) {
+    return 'Diagram'
+  }
+  const fileName = imageUrl.split('/').pop()?.replace(/\.[^.]+$/, '') ?? 'diagram'
+  return `${fileName.replace(/[-_]+/g, ' ')} diagram`
 }
 
 export function isMultipleAnswerChoice(instruction: string): boolean {

@@ -6,11 +6,16 @@ import {
   loadDraft,
   saveDraft,
 } from './draftStorage.ts'
+import { DiagramFigure } from './DiagramLabelQuestion.tsx'
 import { ExamTimer } from './ExamTimer.tsx'
 import { PassagePane } from './PassagePane.tsx'
 import { QuestionNavigator } from './QuestionNavigator.tsx'
 import { QuestionRenderer } from './QuestionRenderer.tsx'
-import { flattenQuestions, passageForQuestion } from './readingModel.ts'
+import {
+  flattenQuestions,
+  isDiagramQuestionType,
+  passageForQuestion,
+} from './readingModel.ts'
 import {
   AUTOSAVE_DELAY_MS,
   type AnswerValue,
@@ -247,10 +252,16 @@ export function ReadingPlayer({
                   {showGroup ? (
                     <p className="mb-3 text-sm leading-6 text-neutral-600">{item.group.instruction}</p>
                   ) : null}
+                  {showGroup && isDiagramQuestionType(item.group.type) ? (
+                    <div className="mb-4">
+                      <DiagramFigure group={item.group} />
+                    </div>
+                  ) : null}
                   <QuestionRenderer
                     group={item.group}
                     onChange={(value) => setAnswer(item.question.number, value)}
                     question={item.question}
+                    showDiagramImage={!isDiagramQuestionType(item.group.type)}
                     value={draft.answers[String(item.question.number)]}
                   />
                 </div>
