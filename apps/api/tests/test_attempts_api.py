@@ -1,9 +1,18 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
 import pytest
 from fastapi.testclient import TestClient
 
-from helpers import reading_answer_key, reading_document, writing_document
+from conftest import load_fixture
+from helpers import (
+    listening_answer_key,
+    listening_document,
+    reading_answer_key,
+    reading_document,
+    writing_document,
+)
 
 pytestmark = pytest.mark.db
 
@@ -30,6 +39,25 @@ def _create_published_writing(
     response = api_client.post(
         "/tests",
         json={"document": writing_document(slug=slug), "status": "published"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    return response.json()
+
+
+def _create_published_listening(
+    api_client: TestClient,
+    auth_headers: dict[str, str],
+    slug: str,
+    *,
+    question_count: int = 4,
+) -> dict:
+    response = api_client.post(
+        "/tests",
+        json={
+            "document": listening_document(slug=slug, question_count=question_count),
+            "status": "published",
+        },
         headers=auth_headers,
     )
     assert response.status_code == 201
@@ -157,3 +185,90 @@ def test_writing_submit_marks_attempt_for_review(
     reloaded = api_client.get(f"/attempts/{attempt_id}", headers=auth_headers)
     assert reloaded.json()["status"] == "submitted"
     assert reloaded.json()["answers"]["task2"].startswith("Final task two")
+
+
+def test_listening_autosave_persists_and_reload_returns_draft(
+    api_client: TestClient,
+    auth_headers: dict[str, str],
+) -> None:
+    test = _create_published_listening(api_client, auth_headers, "autosave-listening-001")
+    started = api_client.post(f"/tests/{test['id']}/attempts", headers=auth_headers)
+    assert started.status_code == 201
+    attempt_id = started.json()["id"]
+    assert started.json()["skill"] == "listening"
+    assert started.json()["status"] == "in_progress"
+    assert started.json()["answers"] == {}
+    assert "answer_key" not in str(started.json()["test"]["payload"])
+
+    saved = api_client.patch(
+        f"/attempts/{attempt_id}",
+        json={"answers": {"1": "Taylor", "2": "B"}},
+        headers=auth_headers,
+    )
+    assert saved.status_code == 200
+    assert saved.json()["answers"] == {"1": "Taylor", "2": "B"}
+
+    reloaded = api_client.get(f"/attempts/{attempt_id}", headers=auth_headers)
+    assert reloaded.status_code == 200
+    assert reloaded.json()["answers"] == {"1": "Taylor", "2": "B"}
+    assert reloaded.json()["status"] == "in_progress"
+
+
+def test_listening_submit_grades_out_of_forty_and_locks_attempt(
+    api_client: TestClient,
+    auth_headers: dict[str, str],
+) -> None:
+    document = listening_document(slug="grade-listening-40", question_count=40)
+    created = api_client.post(
+        "/tests",
+        json={"document": document, "status": "published"},
+        headers=auth_headers,
+    )
+    assert created.status_code == 201
+    started = api_client.post(f"/tests/{created.json()['id']}/attempts", headers=auth_headers)
+    attempt_id = started.json()["id"]
+    answers = listening_answer_key(document)
+    answers["1"] = "  b "
+    for number in range(31, 41):
+        answers.pop(str(number), None)
+
+    submitted = api_client.post(
+        f"/attempts/{attempt_id}/submit",
+        json={"answers": answers},
+        headers=auth_headers,
+    )
+    assert submitted.status_code == 200
+    body = submitted.json()
+    assert body["status"] == "reviewed"
+    assert body["raw_score"] == 30
+    assert body["band_score"] == 7.0
+    assert body["submitted_at"] is not None
+
+    locked = api_client.patch(
+        f"/attempts/{attempt_id}",
+        json={"answers": {"1": "A"}},
+        headers=auth_headers,
+    )
+    assert locked.status_code == 409
+
+
+def test_speaking_attempts_remain_unsupported(
+    api_client: TestClient,
+    auth_headers: dict[str, str],
+) -> None:
+    payload = deepcopy(load_fixture("speaking_valid.json"))
+    payload["meta"]["id"] = "speaking-attempt-blocked"
+    recording = payload["speaking"].get("recording")
+    if isinstance(recording, dict):
+        recording.pop("storage_key", None)
+    created = api_client.post(
+        "/tests",
+        json={"document": payload, "status": "published"},
+        headers=auth_headers,
+    )
+    assert created.status_code == 201
+    response = api_client.post(
+        f"/tests/{created.json()['id']}/attempts",
+        headers=auth_headers,
+    )
+    assert response.status_code == 400

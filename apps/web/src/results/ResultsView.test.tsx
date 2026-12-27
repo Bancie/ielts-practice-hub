@@ -183,6 +183,28 @@ describe('ResultsView', () => {
     expect(screen.getByText('Unit 4')).toBeInTheDocument()
   })
 
+  it('shows Listening raw score and band after auto-grading', () => {
+    renderResults(
+      {
+        ...readingAttempt,
+        skill: 'listening',
+        raw_score: 30,
+        band_score: 7,
+        test: {
+          ...readingAttempt.test!,
+          skill: 'listening',
+          title: 'Synthetic listening sample',
+        },
+      },
+      null,
+    )
+
+    expect(screen.getByText('Listening result')).toBeInTheDocument()
+    expect(screen.getByText('Raw score 30 / 40')).toBeInTheDocument()
+    expect(screen.getByText('Band 7.0')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Listening' })).toBeInTheDocument()
+  })
+
   it('shows a waiting state when Writing is submitted without a review', () => {
     renderResults({ ...writingAttempt, status: 'submitted', band_score: null }, null)
 

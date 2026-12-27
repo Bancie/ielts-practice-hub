@@ -70,6 +70,7 @@
             "type": "plan_map_diagram_labelling",
             "instruction": "Label the plan.",
             "word_limit": null,
+            "image_url": "/sample-maps/harbour-plan.svg",
             "questions": [
               {
                 "number": 3,

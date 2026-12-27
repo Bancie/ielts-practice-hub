@@ -71,6 +71,88 @@ def writing_document(*, slug: str = "synthetic-writing-001") -> dict[str, Any]:
     return payload
 
 
+def listening_document(
+    *,
+    question_count: int = 4,
+    slug: str = "synthetic-listening-001",
+) -> dict[str, Any]:
+    if question_count == 4:
+        payload = deepcopy(load_fixture("listening_valid.json"))
+        payload["meta"]["id"] = slug
+        return payload
+
+    questions_per_part = [question_count // 4] * 4
+    for index in range(question_count % 4):
+        questions_per_part[index] += 1
+
+    types = (
+        "form_note_table_flowchart_completion",
+        "multiple_choice",
+        "matching",
+        "plan_map_diagram_labelling",
+        "sentence_completion",
+        "short_answer",
+    )
+    parts: list[dict[str, Any]] = []
+    number = 1
+    for part_number, count in enumerate(questions_per_part, start=1):
+        questions = []
+        for _ in range(count):
+            questions.append(
+                {
+                    "number": number,
+                    "prompt": f"Synthetic listening question {number}.",
+                    "options": ["A harbour", "B station", "C park"],
+                    "answer_key": "B",
+                    "accepted_variants": ["b"],
+                }
+            )
+            number += 1
+        group_type = types[(part_number - 1) % len(types)]
+        group: dict[str, Any] = {
+            "type": group_type,
+            "instruction": "Choose the correct letter, A, B or C.",
+            "word_limit": None,
+            "questions": questions,
+        }
+        if group_type == "plan_map_diagram_labelling":
+            group["image_url"] = "/sample-maps/harbour-plan.svg"
+        parts.append(
+            {
+                "part_number": part_number,
+                "audio": {
+                    "url": f"https://example.invalid/audio/listening-part-{part_number}.mp3",
+                    "duration_sec": 180,
+                    "mime_type": "audio/mpeg",
+                },
+                "question_groups": [group],
+            }
+        )
+
+    return {
+        "schema_version": "v1",
+        "meta": {
+            "id": slug,
+            "skill": "listening",
+            "source": "synthetic",
+            "title": "Synthetic 40-question listening test",
+            "duration_sec": 1800,
+            "mode": "academic",
+        },
+        "listening": {"parts": parts},
+    }
+
+
+def listening_answer_key(document: dict[str, Any]) -> dict[str, str]:
+    answers: dict[str, str] = {}
+    for part in document["listening"]["parts"]:
+        for group in part["question_groups"]:
+            for question in group["questions"]:
+                key = question["answer_key"]
+                answers[str(question["number"])] = key if isinstance(key, str) else key[0]
+    return answers
+
+
 def reading_answer_key(document: dict[str, Any]) -> dict[str, str]:
     answers: dict[str, str] = {}
     for passage in document["reading"]["passages"]:

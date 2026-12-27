@@ -44,6 +44,7 @@ class ListeningQuestionGroup(StrictModel):
     type: ListeningQuestionType
     instruction: str = Field(min_length=1)
     word_limit: int | None = Field(default=None, ge=1)
+    image_url: str | None = Field(default=None, min_length=1)
     questions: list[Question] = Field(min_length=1)
 
 

@@ -475,6 +475,8 @@ export interface components {
         };
         /** ListeningQuestionGroup */
         ListeningQuestionGroup: {
+            /** Image Url */
+            image_url?: string | null;
             /** Instruction */
             instruction: string;
             /** Questions */

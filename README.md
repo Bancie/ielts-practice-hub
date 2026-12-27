@@ -28,18 +28,18 @@ uv run python -m ielts_api.hash_password
 
 Put the bcrypt hash in `.env` inside single quotes so `$` characters are preserved.
 
-Sign in at `/login`. The page reads `GET /auth/config`, shows Google Sign-In when it is enabled, and shows the password form only when password login is enabled. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Reading** or **Writing** to take a published test in the split-screen player. After submit, open **View results** to see the score, mistakes, Writing criteria, and recommended book + Unit review.
+Sign in at `/login`. The page reads `GET /auth/config`, shows Google Sign-In when it is enabled, and shows the password form only when password login is enabled. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token. Open **Listening**, **Reading**, or **Writing** to take a published test. Listening uses exam-style audio, four parts, and the six official question types. After submit, open **View results** to see the score, mistakes, Writing criteria, and recommended book + Unit review.
 
 ## Schema types
 
 The API exposes the 4-skill JSON schema v1 at `GET /schema/v1` and `POST /schema/v1/validate`. Those routes require a valid token.
 
-Reading and Writing practice uses authenticated test and attempt routes:
+Listening, Reading, and Writing practice uses authenticated test and attempt routes:
 
 - `GET/POST /tests`, `GET/PUT/PATCH/DELETE /tests/{id}` for draft and published tests. `GET /tests` returns published tests only unless `status=draft` or `status=all`.
-- `POST /tests/{id}/attempts` starts an attempt on a published Reading or Writing test.
+- `POST /tests/{id}/attempts` starts an attempt on a published Listening, Reading, or Writing test.
 - `PATCH /attempts/{id}` auto-saves draft answers. `GET /attempts/{id}` reloads the saved draft.
-- `POST /attempts/{id}/submit` grades Reading with the Academic band table and marks Writing as `submitted` for later bot review.
+- `POST /attempts/{id}/submit` grades Listening and Reading out of 40 with the official band tables and marks Writing as `submitted` for later bot review.
 - `POST/PUT /attempts/{id}/review` lets the bot save a review, mark the attempt `reviewed`, and store book + Unit weakness links. `GET /attempts/{id}/review`, `GET /reviews`, and `GET /weakness-links` return that feedback.
 - `GET /media/limits`, `POST /media/uploads`, and `POST /media/downloads` mint presigned URLs for Listening audio, Speaking recordings, and images. Store the returned `storage_key` on the test or attempt; do not persist the presigned URL.
 
