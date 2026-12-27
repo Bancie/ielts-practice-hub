@@ -23,9 +23,11 @@ from ielts_api.db.session import get_db
 from ielts_api.payloads import learner_payload
 from ielts_api.schema.enums import Skill, TestMode
 from ielts_api.schema.validator import SchemaValidationError, validate_test_document
+from ielts_api.storage import MediaStorage, get_optional_media_storage, validate_saved_media
 
 router = APIRouter(prefix="/tests", tags=["tests"])
 DbSession = Annotated[Session, Depends(get_db)]
+OptionalMediaStorage = Annotated[MediaStorage | None, Depends(get_optional_media_storage)]
 
 
 def serialize_test(test: Test, *, include_keys: bool) -> TestRecord:
@@ -41,6 +43,7 @@ def serialize_test(test: Test, *, include_keys: bool) -> TestRecord:
         duration_sec=test.duration_sec,
         schema_version=test.schema_version,
         payload=payload,
+        media_refs=test.media_refs,
         published_at=test.published_at,
         created_at=test.created_at,
         updated_at=test.updated_at,
@@ -101,10 +104,16 @@ def list_tests(
 
 
 @router.post("", response_model=TestRecord, status_code=status.HTTP_201_CREATED)
-def create_test(payload: TestCreateRequest, session: DbSession) -> TestRecord:
+def create_test(
+    payload: TestCreateRequest,
+    session: DbSession,
+    storage: OptionalMediaStorage,
+) -> TestRecord:
     document = _validated_document(payload.document.model_dump(mode="json"))
+    validate_saved_media(document, payload.media_refs, storage=storage)
     test = Test()
     _apply_document(test, document)
+    test.media_refs = payload.media_refs
     _set_status(test, payload.status)
     session.add(test)
     try:
@@ -131,10 +140,19 @@ def get_test(
 
 
 @router.put("/{test_id}", response_model=TestRecord)
-def replace_test(test_id: UUID, payload: TestReplaceRequest, session: DbSession) -> TestRecord:
+def replace_test(
+    test_id: UUID,
+    payload: TestReplaceRequest,
+    session: DbSession,
+    storage: OptionalMediaStorage,
+) -> TestRecord:
     test = _get_test(session, test_id)
     document = _validated_document(payload.document.model_dump(mode="json"))
+    media_refs = payload.media_refs if payload.media_refs is not None else test.media_refs
+    validate_saved_media(document, media_refs, storage=storage)
     _apply_document(test, document)
+    if payload.media_refs is not None:
+        test.media_refs = payload.media_refs
     if payload.status is not None:
         _set_status(test, payload.status)
     try:
@@ -150,11 +168,22 @@ def replace_test(test_id: UUID, payload: TestReplaceRequest, session: DbSession)
 
 
 @router.patch("/{test_id}", response_model=TestRecord)
-def patch_test(test_id: UUID, payload: TestPatchRequest, session: DbSession) -> TestRecord:
+def patch_test(
+    test_id: UUID,
+    payload: TestPatchRequest,
+    session: DbSession,
+    storage: OptionalMediaStorage,
+) -> TestRecord:
     test = _get_test(session, test_id)
+    document = test.payload
     if payload.document is not None:
         document = _validated_document(payload.document.model_dump(mode="json"))
         _apply_document(test, document)
+    media_refs = payload.media_refs if payload.media_refs is not None else test.media_refs
+    if payload.document is not None or payload.media_refs is not None:
+        validate_saved_media(document, media_refs, storage=storage)
+    if payload.media_refs is not None:
+        test.media_refs = payload.media_refs
     if payload.status is not None:
         _set_status(test, payload.status)
     try:

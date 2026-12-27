@@ -44,6 +44,11 @@ def test_openapi_exposes_four_skill_models() -> None:
         "ReviewWriteRequest",
         "WeaknessLinkRecord",
         "WeaknessLinkWrite",
+        "MediaUploadRequest",
+        "MediaUploadResponse",
+        "MediaDownloadRequest",
+        "MediaDownloadResponse",
+        "MediaLimitsResponse",
     ):
         assert name in schemas
 

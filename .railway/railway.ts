@@ -32,6 +32,11 @@ export default defineRailway(() => {
       ALLOWED_EMAILS: preserve(),
       BOT_API_TOKEN: preserve(),
       CORS_ORIGINS: preserve(),
+      AWS_ACCESS_KEY_ID: preserve(),
+      AWS_SECRET_ACCESS_KEY: preserve(),
+      AWS_ENDPOINT_URL_S3: preserve(),
+      AWS_REGION: preserve(),
+      NEON_STORAGE_BUCKET: preserve(),
       RAILPACK_PYTHON_VERSION: "3.12",
     },
   });

@@ -22,6 +22,7 @@ from ielts_api.auth import (
     verify_password,
 )
 from ielts_api.routers.attempts import router as attempts_router
+from ielts_api.routers.media import router as media_router
 from ielts_api.routers.reviews import router as reviews_router
 from ielts_api.routers.tests import router as tests_router
 from ielts_api.schema.enums import ListeningQuestionType, ReadingQuestionType, Skill
@@ -146,6 +147,7 @@ def create_app() -> FastAPI:
     app.include_router(tests_router)
     app.include_router(attempts_router)
     app.include_router(reviews_router)
+    app.include_router(media_router)
 
     # Auth is added first so CORS remains the outer middleware and can answer preflight.
     app.add_middleware(BearerAuthMiddleware)

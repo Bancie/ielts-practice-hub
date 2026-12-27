@@ -41,6 +41,7 @@ Reading and Writing practice uses authenticated test and attempt routes:
 - `PATCH /attempts/{id}` auto-saves draft answers. `GET /attempts/{id}` reloads the saved draft.
 - `POST /attempts/{id}/submit` grades Reading with the Academic band table and marks Writing as `submitted` for later bot review.
 - `POST/PUT /attempts/{id}/review` lets the bot save a review, mark the attempt `reviewed`, and store book + Unit weakness links. `GET /attempts/{id}/review`, `GET /reviews`, and `GET /weakness-links` return that feedback.
+- `GET /media/limits`, `POST /media/uploads`, and `POST /media/downloads` mint presigned URLs for Listening audio, Speaking recordings, and images. Store the returned `storage_key` on the test or attempt; do not persist the presigned URL.
 
 ```bash
 ./scripts/generate-types.sh
@@ -69,6 +70,8 @@ Set these variables in Railway only. Never commit real values.
 - `BOT_API_TOKEN` — optional static Bearer token for the English Coach bot.
 - `CORS_ORIGINS` — `https://<web-service>.up.railway.app` (comma-separated if you add more origins).
 - `AUTH_TOKEN_EXPIRE_MINUTES` — optional, default `720`.
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` — Neon Object Storage credentials for the production branch.
+- `NEON_STORAGE_BUCKET` — private bucket name, default `ielts-media`.
 
 **Web (`web`)**
 

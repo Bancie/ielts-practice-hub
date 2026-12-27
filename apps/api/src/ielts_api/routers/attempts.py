@@ -16,9 +16,11 @@ from ielts_api.grading.reading import grade_reading_attempt
 from ielts_api.routers.tests import serialize_test
 from ielts_api.schema.enums import Skill
 from ielts_api.schema.validator import validate_test_document
+from ielts_api.storage import MediaStorage, get_optional_media_storage, validate_saved_media
 
 router = APIRouter(tags=["attempts"])
 DbSession = Annotated[Session, Depends(get_db)]
+OptionalMediaStorage = Annotated[MediaStorage | None, Depends(get_optional_media_storage)]
 SUPPORTED_SKILLS = {Skill.READING, Skill.WRITING}
 
 
@@ -38,6 +40,7 @@ def serialize_attempt(attempt: Attempt, *, include_test: bool = True) -> Attempt
         skill=attempt.skill,
         status=attempt.status,
         answers=attempt.answers,
+        media_refs=attempt.media_refs,
         raw_score=_as_float(attempt.raw_score),
         band_score=_as_float(attempt.band_score),
         started_at=attempt.started_at,
@@ -125,10 +128,15 @@ def autosave_attempt(
     attempt_id: UUID,
     payload: AttemptAnswersRequest,
     session: DbSession,
+    storage: OptionalMediaStorage,
 ) -> AttemptRecord:
     attempt = _get_attempt(session, attempt_id)
     _require_in_progress(attempt)
     attempt.answers = _validate_answers(attempt.skill, payload.answers)
+    media_refs = payload.media_refs if payload.media_refs is not None else attempt.media_refs
+    validate_saved_media(attempt.answers, media_refs, storage=storage)
+    if payload.media_refs is not None:
+        attempt.media_refs = payload.media_refs
     session.flush()
     session.refresh(attempt)
     return serialize_attempt(attempt)
@@ -138,12 +146,18 @@ def autosave_attempt(
 def submit_attempt(
     attempt_id: UUID,
     session: DbSession,
+    storage: OptionalMediaStorage,
     payload: AttemptSubmitRequest | None = None,
 ) -> AttemptRecord:
     attempt = _get_attempt(session, attempt_id)
     _require_in_progress(attempt)
     if payload is not None and payload.answers is not None:
         attempt.answers = _validate_answers(attempt.skill, payload.answers)
+    media_refs = attempt.media_refs
+    if payload is not None and payload.media_refs is not None:
+        media_refs = payload.media_refs
+        attempt.media_refs = payload.media_refs
+    validate_saved_media(attempt.answers, media_refs, storage=storage)
 
     now = datetime.now(UTC)
     attempt.submitted_at = now
