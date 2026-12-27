@@ -43,6 +43,7 @@ Listening, Reading, Writing, and Speaking practice uses authenticated test and a
 - `POST /attempts/{id}/pause` stops the Toggl timer so rest time is not logged. `POST /attempts/{id}/resume` starts a new study entry.
 - `POST /attempts/{id}/submit` grades Listening and Reading out of 40 with the official band tables and marks Writing and Speaking as `submitted` for later bot review. Submit also stops the study timer.
 - `POST/PUT /attempts/{id}/review` lets the bot save a review, mark the attempt `reviewed`, and store book + Unit weakness links. `GET /attempts/{id}/review`, `GET /reviews`, and `GET /weakness-links` return that feedback.
+- `GET /progress` returns skill and question-type trends plus recurring weaknesses. A weakness is recurring when the same skill and question type appear in at least 2 reviewed attempts. `POST /progress/sync-linear` creates or reuses one Linear issue per recurring weakness in the IELTS project.
 - `GET /media/limits`, `POST /media/uploads`, and `POST /media/downloads` mint presigned URLs for Listening audio, Speaking recordings, and images. Store the returned `storage_key` on the test or attempt; do not persist the presigned URL.
 
 ```bash
@@ -76,6 +77,9 @@ Set these variables in Railway only. Never commit real values.
 - `NEON_STORAGE_BUCKET` — private bucket name, default `ielts-media`.
 - `TOGGL_API_TOKEN` — Toggl Focus API token. Keep this on the API service only.
 - `TOGGL_ORGANIZATION_ID`, `TOGGL_WORKSPACE_ID`, `TOGGL_PROJECT_ID` — Toggl Focus IDs. Project IELTS defaults to `6241356`.
+- `LINEAR_API_KEY` — Linear API key. Keep this on the API service only.
+- `LINEAR_PROJECT_ID` — Linear IELTS project UUID. `LINEAR_TEAM_ID` is optional.
+- `WEB_APP_URL` — public web origin used in Linear issue descriptions that link back to a review.
 
 **Web (`web`)**
 

@@ -6,6 +6,7 @@ import { ImportLibraryPage } from './pages/ImportLibraryPage.tsx'
 import { ListeningExamPage } from './pages/ListeningExamPage.tsx'
 import { ListeningListPage } from './pages/ListeningListPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
+import { ProgressPage } from './pages/ProgressPage.tsx'
 import { ReadingExamPage } from './pages/ReadingExamPage.tsx'
 import { ReadingListPage } from './pages/ReadingListPage.tsx'
 import { ResultsListPage } from './pages/ResultsListPage.tsx'
@@ -31,6 +32,7 @@ function App() {
         <Route path="/writing/attempts/:attemptId" element={<WritingExamPage />} />
         <Route path="/speaking" element={<SpeakingListPage />} />
         <Route path="/speaking/attempts/:attemptId" element={<SpeakingExamPage />} />
+        <Route path="/progress" element={<ProgressPage />} />
         <Route path="/results" element={<ResultsListPage />} />
         <Route path="/attempts/:attemptId/results" element={<ResultsPage />} />
       </Route>

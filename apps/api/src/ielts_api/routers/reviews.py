@@ -22,6 +22,7 @@ from ielts_api.db.enums import AttemptStatus
 from ielts_api.db.models import Attempt, Review, WeaknessLink
 from ielts_api.db.session import get_db
 from ielts_api.schema.enums import Skill
+from ielts_api.weaknesses import refresh_recurring_weaknesses
 
 router = APIRouter(tags=["reviews"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -184,6 +185,7 @@ def _write_review(
     _replace_weakness_links(session, review, payload.weakness_links)
     _apply_review_scores(attempt, payload)
     session.flush()
+    refresh_recurring_weaknesses(session)
     session.refresh(review)
     return _get_review(session, review.id)
 
@@ -284,6 +286,7 @@ def create_review_weakness_link(
     )
     session.add(link)
     session.flush()
+    refresh_recurring_weaknesses(session)
     session.refresh(link)
     return serialize_weakness_link(link)
 

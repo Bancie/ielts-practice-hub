@@ -18,6 +18,7 @@ class SyncEntityType(StrEnum):
     ATTEMPT = "attempt"
     REVIEW = "review"
     WEAKNESS_LINK = "weakness_link"
+    RECURRING_WEAKNESS = "recurring_weakness"
 
 
 def str_enum(enum_cls: type[StrEnum], name: str) -> Enum:

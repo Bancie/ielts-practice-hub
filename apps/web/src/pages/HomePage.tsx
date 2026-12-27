@@ -41,6 +41,9 @@ export function HomePage() {
           <Link className="text-sm text-neutral-500 hover:text-neutral-800" to="/results">
             View results
           </Link>
+          <Link className="text-sm text-neutral-500 hover:text-neutral-800" to="/progress">
+            Progress
+          </Link>
           <Link className="text-sm text-neutral-500 hover:text-neutral-800" to="/library">
             Import tests
           </Link>

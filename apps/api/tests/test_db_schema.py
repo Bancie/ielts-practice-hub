@@ -14,7 +14,14 @@ from ielts_api.schema.enums import Skill, TestMode
 
 pytestmark = pytest.mark.db
 
-CORE_TABLES = {"tests", "attempts", "reviews", "weakness_links", "sync_refs"}
+CORE_TABLES = {
+    "tests",
+    "attempts",
+    "reviews",
+    "weakness_links",
+    "sync_refs",
+    "recurring_weaknesses",
+}
 
 
 def _published_reading_test(**overrides: object) -> Test:

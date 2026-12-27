@@ -211,6 +211,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Progress */
+        get: operations["get_progress_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/progress/sync-linear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Progress Linear */
+        post: operations["sync_progress_linear_progress_sync_linear_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reviews": {
         parameters: {
             query?: never;
@@ -403,6 +437,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/weaknesses/recurring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Recurring Weaknesses */
+        get: operations["list_recurring_weaknesses_weaknesses_recurring_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -540,6 +591,17 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** LinearSyncResponse */
+        LinearSyncResponse: {
+            /** Configured */
+            configured: boolean;
+            /** Created */
+            created: number;
+            /** Linked */
+            linked: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** ListeningContent */
         ListeningContent: {
             /** Parts */
@@ -648,6 +710,19 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ProgressResponse */
+        ProgressResponse: {
+            /** Linear Configured */
+            linear_configured: boolean;
+            /** Question Types */
+            question_types: components["schemas"]["QuestionTypeTrend"][];
+            /** Recurring Attempt Threshold */
+            recurring_attempt_threshold: number;
+            /** Recurring Weaknesses */
+            recurring_weaknesses: components["schemas"]["RecurringWeaknessRecord"][];
+            /** Skills */
+            skills: components["schemas"]["SkillTrend"][];
+        };
         /** Question */
         Question: {
             /** Accepted Variants */
@@ -660,6 +735,34 @@ export interface components {
             options?: string[] | null;
             /** Prompt */
             prompt: string;
+        };
+        /** QuestionTypeTrend */
+        QuestionTypeTrend: {
+            /** Points */
+            points: components["schemas"]["QuestionTypeTrendPoint"][];
+            /** Question Type */
+            question_type: string;
+            skill: components["schemas"]["Skill"];
+        };
+        /** QuestionTypeTrendPoint */
+        QuestionTypeTrendPoint: {
+            /** Accuracy */
+            accuracy?: number | null;
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /**
+             * Mistake Count
+             * @default 0
+             */
+            mistake_count: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
         };
         /** ReadingContent */
         ReadingContent: {
@@ -704,6 +807,42 @@ export interface components {
             storage_key?: string | null;
             /** Url */
             url?: string | null;
+        };
+        /** RecurringWeaknessListResponse */
+        RecurringWeaknessListResponse: {
+            /** Items */
+            items: components["schemas"]["RecurringWeaknessRecord"][];
+            /** Recurring Attempt Threshold */
+            recurring_attempt_threshold: number;
+        };
+        /** RecurringWeaknessRecord */
+        RecurringWeaknessRecord: {
+            /** Attempt Count */
+            attempt_count: number;
+            /** Book */
+            book?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Latest Attempt Id */
+            latest_attempt_id: string | null;
+            /** Latest Review Id */
+            latest_review_id: string | null;
+            /** Linear Issue Id */
+            linear_issue_id?: string | null;
+            /** Linear Issue Identifier */
+            linear_issue_identifier?: string | null;
+            /** Linear Issue Url */
+            linear_issue_url?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Question Type */
+            question_type: string;
+            skill: components["schemas"]["Skill"];
+            /** Unit */
+            unit?: string | null;
         };
         /** ReviewFeedback */
         ReviewFeedback: {
@@ -784,6 +923,31 @@ export interface components {
          * @enum {string}
          */
         Skill: "listening" | "reading" | "writing" | "speaking";
+        /** SkillTrend */
+        SkillTrend: {
+            /** Points */
+            points: components["schemas"]["SkillTrendPoint"][];
+            skill: components["schemas"]["Skill"];
+        };
+        /** SkillTrendPoint */
+        SkillTrendPoint: {
+            /** Accuracy */
+            accuracy?: number | null;
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /** Band Score */
+            band_score?: number | null;
+            /** Raw Score */
+            raw_score?: number | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
         /** SpeakingContent */
         SpeakingContent: {
             /** Part1 Prompts */
@@ -1535,6 +1699,46 @@ export interface operations {
             };
         };
     };
+    get_progress_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressResponse"];
+                };
+            };
+        };
+    };
+    sync_progress_linear_progress_sync_linear_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinearSyncResponse"];
+                };
+            };
+        };
+    };
     list_reviews_reviews_get: {
         parameters: {
             query?: {
@@ -2038,6 +2242,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recurring_weaknesses_weaknesses_recurring_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringWeaknessListResponse"];
                 };
             };
         };
