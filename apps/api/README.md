@@ -9,7 +9,13 @@ uv run ruff check .
 uv run pytest
 ```
 
-Set `DATABASE_URL` from the environment before migrations, seeding, or database tests. See the repository `.env.example`. Do not commit real connection strings.
+Set `DATABASE_URL` from the environment before migrations, seeding, or database tests. Set `AUTH_SECRET`, `AUTH_PASSWORD_HASH`, and `CORS_ORIGINS` before starting the API. See the repository `.env.example`. Do not commit real secrets or connection strings.
+
+```bash
+uv run python -m ielts_api.hash_password
+```
+
+Store the hash in `AUTH_PASSWORD_HASH`. If you keep it in a `.env` file, wrap it in single quotes because bcrypt hashes contain `$`.
 
 ```bash
 uv run alembic upgrade head
@@ -19,8 +25,8 @@ uv run python -m ielts_api.seed
 
 The seed script inserts one synthetic public reading sample and is safe to run more than once.
 
-Health check: `GET /health`.
+Health check: `GET /health` (public).
 
-Schema catalog: `GET /schema/v1`.
+Login: `POST /auth/login` with `{"password":"..."}`. Returns a JWT Bearer token.
 
-Validate a test document: `POST /schema/v1/validate`.
+All other routes, including `/schema/v1`, require `Authorization: Bearer <token>`.

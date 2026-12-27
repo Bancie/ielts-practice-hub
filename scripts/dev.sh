@@ -2,10 +2,32 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+load_env_file() {
+  local file="$1"
+  local line key value
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+    key="${line%%=*}"
+    value="${line#*=}"
+    if [[ "$value" =~ ^\".*\"$ ]]; then
+      value="${value:1:-1}"
+    elif [[ "$value" =~ ^\'.*\'$ ]]; then
+      value="${value:1:-1}"
+    fi
+    export "$key=$value"
+  done < "$file"
+}
+
+if [[ -f "$ROOT/.env" ]]; then
+  load_env_file "$ROOT/.env"
+fi
+
 API_HOST="${API_HOST:-127.0.0.1}"
 API_PORT="${API_PORT:-8000}"
 WEB_HOST="${WEB_HOST:-127.0.0.1}"
 WEB_PORT="${WEB_PORT:-5173}"
+export VITE_API_BASE_URL="${VITE_API_BASE_URL:-http://${API_HOST}:${API_PORT}}"
 
 if ! command -v uv >/dev/null 2>&1; then
   echo "uv is required to run the API. Install it from https://docs.astral.sh/uv/" >&2

@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import bcrypt
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -16,6 +17,18 @@ from ielts_api.db.session import get_database_url
 
 FIXTURES = Path(__file__).parent / "fixtures"
 API_ROOT = Path(__file__).resolve().parents[1]
+
+TEST_PASSWORD = "test-password-not-for-production"
+TEST_AUTH_SECRET = "test-auth-secret-not-for-production-use"
+TEST_CORS_ORIGINS = "http://127.0.0.1:5173,http://localhost:5173"
+
+# Force isolated test credentials so a developer's local AUTH_* env cannot leak in.
+os.environ["AUTH_SECRET"] = TEST_AUTH_SECRET
+os.environ["AUTH_PASSWORD_HASH"] = bcrypt.hashpw(
+    TEST_PASSWORD.encode("utf-8"),
+    bcrypt.gensalt(),
+).decode("utf-8")
+os.environ["CORS_ORIGINS"] = TEST_CORS_ORIGINS
 
 
 def load_fixture(name: str) -> dict[str, Any]:

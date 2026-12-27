@@ -16,18 +16,23 @@ Personal computer-based IELTS practice hub for Listening, Reading, Writing, and 
 - Web: http://127.0.0.1:5173
 - API health: http://127.0.0.1:8000/health
 
-## Database
+## Database and auth
 
-Copy `.env.example` and set `DATABASE_URL` in the environment. Then, from `apps/api`:
+Copy `.env.example` and set `DATABASE_URL`, `AUTH_SECRET`, `AUTH_PASSWORD_HASH`, and `CORS_ORIGINS` in the environment. Then, from `apps/api`:
 
 ```bash
 uv run alembic upgrade head
 uv run python -m ielts_api.seed
+uv run python -m ielts_api.hash_password
 ```
+
+Put the bcrypt hash in `.env` inside single quotes so `$` characters are preserved.
+
+Sign in at `/login`. The web app stores the JWT in `sessionStorage` and sends it as a Bearer token.
 
 ## Schema types
 
-The API exposes the 4-skill JSON schema v1 at `GET /schema/v1` and `POST /schema/v1/validate`.
+The API exposes the 4-skill JSON schema v1 at `GET /schema/v1` and `POST /schema/v1/validate`. Those routes require a valid token.
 
 ```bash
 ./scripts/generate-types.sh
