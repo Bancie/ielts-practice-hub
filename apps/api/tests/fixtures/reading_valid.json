@@ -1,0 +1,78 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "synthetic-reading-001",
+    "skill": "reading",
+    "source": "synthetic",
+    "title": "Synthetic reading sample",
+    "duration_sec": 3600,
+    "mode": "academic"
+  },
+  "reading": {
+    "passages": [
+      {
+        "passage_number": 1,
+        "title": "Urban gardens",
+        "text": "Synthetic passage one describes a community garden project.",
+        "question_groups": [
+          {
+            "type": "identifying_information",
+            "instruction": "Do the following statements agree with the information in the text?",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 1,
+                "prompt": "The garden opened in spring.",
+                "options": ["TRUE", "FALSE", "NOT GIVEN"],
+                "answer_key": "TRUE",
+                "accepted_variants": ["true", "T"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "passage_number": 2,
+        "title": "Night trains",
+        "text": "Synthetic passage two describes overnight rail travel.",
+        "question_groups": [
+          {
+            "type": "matching_headings",
+            "instruction": "Choose the correct heading for the paragraph.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 2,
+                "prompt": "Paragraph A",
+                "options": ["i A slow revival", "ii Ticket prices", "iii Night routes"],
+                "answer_key": "iii",
+                "accepted_variants": ["III"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "passage_number": 3,
+        "title": "Coral surveys",
+        "text": "Synthetic passage three describes a reef monitoring method.",
+        "question_groups": [
+          {
+            "type": "sentence_completion",
+            "instruction": "Complete the sentence. Write NO MORE THAN TWO WORDS.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 3,
+                "prompt": "Divers recorded the ______ of each site.",
+                "options": null,
+                "answer_key": "water temperature",
+                "accepted_variants": ["Water Temperature"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

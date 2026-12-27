@@ -10,3 +10,7 @@ uv run pytest
 ```
 
 Health check: `GET /health`.
+
+Schema catalog: `GET /schema/v1`.
+
+Validate a test document: `POST /schema/v1/validate`.

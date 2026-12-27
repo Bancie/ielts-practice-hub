@@ -1,0 +1,111 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "synthetic-listening-001",
+    "skill": "listening",
+    "source": "synthetic",
+    "title": "Synthetic listening sample",
+    "duration_sec": 1800,
+    "mode": "academic"
+  },
+  "listening": {
+    "parts": [
+      {
+        "part_number": 1,
+        "audio": {
+          "url": "https://example.invalid/audio/listening-part-1.mp3",
+          "duration_sec": 320,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "form_note_table_flowchart_completion",
+            "instruction": "Complete the form. Write ONE WORD ONLY.",
+            "word_limit": 1,
+            "questions": [
+              {
+                "number": 1,
+                "prompt": "Family name",
+                "options": null,
+                "answer_key": "Taylor",
+                "accepted_variants": [" taylor ", "TAYLOR"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part_number": 2,
+        "audio": {
+          "url": "https://example.invalid/audio/listening-part-2.mp3",
+          "duration_sec": 280,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "multiple_choice",
+            "instruction": "Choose the correct letter, A, B or C.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 2,
+                "prompt": "The tour starts at",
+                "options": ["A the museum", "B the station", "C the park"],
+                "answer_key": "B",
+                "accepted_variants": ["b"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part_number": 3,
+        "audio": {
+          "url": "https://example.invalid/audio/listening-part-3.mp3",
+          "duration_sec": 340,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "matching",
+            "instruction": "Match each item with the correct option.",
+            "word_limit": null,
+            "questions": [
+              {
+                "number": 3,
+                "prompt": "Research method",
+                "options": ["A interviews", "B survey", "C observation"],
+                "answer_key": "C",
+                "accepted_variants": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part_number": 4,
+        "audio": {
+          "url": "https://example.invalid/audio/listening-part-4.mp3",
+          "duration_sec": 360,
+          "mime_type": "audio/mpeg"
+        },
+        "question_groups": [
+          {
+            "type": "short_answer",
+            "instruction": "Answer the question. Write NO MORE THAN TWO WORDS.",
+            "word_limit": 2,
+            "questions": [
+              {
+                "number": 4,
+                "prompt": "What material was used?",
+                "options": null,
+                "answer_key": "recycled glass",
+                "accepted_variants": ["Recycled  Glass"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+import type { components } from './openapi.d.ts'
+
+export type AudioMetadata = components['schemas']['AudioMetadata']
+export type ListeningContent = components['schemas']['ListeningContent']
+export type ListeningQuestionType = components['schemas']['ListeningQuestionType']
+export type Question = components['schemas']['Question']
+export type ReadingContent = components['schemas']['ReadingContent']
+export type ReadingQuestionType = components['schemas']['ReadingQuestionType']
+export type RecordingReference = components['schemas']['RecordingReference']
+export type Skill = components['schemas']['Skill']
+export type SpeakingContent = components['schemas']['SpeakingContent']
+export type SpeakingCueCard = components['schemas']['SpeakingCueCard']
+export type TestDocument = components['schemas']['TestDocument']
+export type TestMeta = components['schemas']['TestMeta']
+export type WritingContent = components['schemas']['WritingContent']

@@ -1,0 +1,24 @@
+{
+  "schema_version": "v1",
+  "meta": {
+    "id": "synthetic-writing-001",
+    "skill": "writing",
+    "source": "synthetic",
+    "title": "Synthetic writing sample",
+    "duration_sec": 3600,
+    "mode": "academic"
+  },
+  "writing": {
+    "task1": {
+      "chart_type": "bar_chart",
+      "image_url": "https://example.invalid/images/writing-task-1.png",
+      "prompt": "The chart shows synthetic library visits in three towns. Summarise the information.",
+      "min_words": 150
+    },
+    "task2": {
+      "essay_type": "opinion",
+      "prompt": "Some people prefer to study alone. To what extent do you agree or disagree?",
+      "min_words": 250
+    }
+  }
+}
