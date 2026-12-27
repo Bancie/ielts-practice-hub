@@ -16,3 +16,5 @@ Generated API types live in `src/generated`. Refresh them from the repository ro
 Unauthenticated visits redirect to `/login`. After a successful login, the JWT is stored in `sessionStorage` for the browser session. Set `VITE_API_BASE_URL` if the API is not at `http://127.0.0.1:8000`.
 
 Open Reading from the hub to start a published test. The player keeps the passage on the left and questions on the right, auto-saves answers to `localStorage` and the API, and restores the draft after a refresh.
+
+On Railway, set `VITE_API_BASE_URL` to the public API origin before the web build. `GET /health` is a static file used by the Railway healthcheck.

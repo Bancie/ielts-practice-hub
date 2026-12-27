@@ -48,4 +48,29 @@ Reading and Writing practice uses authenticated test and attempt routes:
 
 This writes TypeScript types to `apps/web/src/generated`.
 
+## Deploy on Railway
+
+Phase 1 runs as two Railway services from this monorepo. Configuration lives in [`.railway/railway.ts`](.railway/railway.ts).
+
+| Service | Root directory | Healthcheck | Pre-deploy |
+| -- | -- | -- | -- |
+| `api` | `apps/api` | `GET /health` | `alembic upgrade head` and public sample seed |
+| `web` | `apps/web` | `GET /health` | none |
+
+Set these variables in Railway only. Never commit real values.
+
+**API (`api`)**
+
+- `DATABASE_URL` — Neon Postgres URL. Prefer the direct (non-pooler) URL so Alembic can run.
+- `AUTH_SECRET` — long random secret.
+- `AUTH_PASSWORD_HASH` — bcrypt hash from `uv run python -m ielts_api.hash_password`.
+- `CORS_ORIGINS` — `https://<web-service>.up.railway.app` (comma-separated if you add more origins).
+- `AUTH_TOKEN_EXPIRE_MINUTES` — optional, default `720`.
+
+**Web (`web`)**
+
+- `VITE_API_BASE_URL` — `https://<api-service>.up.railway.app`. Vite bakes this in at build time, so rebuild the web service after changing it.
+
+The API start command binds `0.0.0.0` and `$PORT`. After the first deploy, confirm `GET /health` on both public domains, then sign in and complete a Reading attempt, a Writing attempt, auto-save, submit, and the results view.
+
 See [AGENTS.md](AGENTS.md) for stack, gates, UI guidelines, and contribution rules.

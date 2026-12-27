@@ -23,7 +23,9 @@ uv run alembic downgrade base
 uv run python -m ielts_api.seed
 ```
 
-The seed script inserts one synthetic public reading sample and is safe to run more than once.
+The seed script inserts synthetic public Reading and Writing samples and is safe to run more than once.
+
+On Railway, the API pre-deploy command runs `uv run alembic upgrade head` and `uv run python -m ielts_api.seed`. The start command is `uv run uvicorn ielts_api.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
 
 Health check: `GET /health` (public).
 
