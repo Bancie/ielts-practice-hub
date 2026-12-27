@@ -126,6 +126,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Media Download */
+        post: operations["create_media_download_media_downloads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Media Limits */
+        get: operations["get_media_limits_media_limits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Media Upload */
+        post: operations["create_media_upload_media_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reviews": {
         parameters: {
             query?: never;
@@ -294,6 +345,10 @@ export interface components {
             answers?: {
                 [key: string]: unknown;
             };
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** AttemptRecord */
         AttemptRecord: {
@@ -308,6 +363,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
             /** Raw Score */
             raw_score: number | null;
             /** Reviewed At */
@@ -344,6 +403,10 @@ export interface components {
             answers?: {
                 [key: string]: unknown;
             } | null;
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** AudioMetadata */
         AudioMetadata: {
@@ -351,6 +414,8 @@ export interface components {
             duration_sec: number;
             /** Mime Type */
             mime_type: string;
+            /** Storage Key */
+            storage_key?: string | null;
             /** Url */
             url: string;
         };
@@ -427,6 +492,66 @@ export interface components {
         LoginRequest: {
             /** Password */
             password: string;
+        };
+        /** MediaDownloadRequest */
+        MediaDownloadRequest: {
+            /** Storage Key */
+            storage_key: string;
+        };
+        /** MediaDownloadResponse */
+        MediaDownloadResponse: {
+            /** Download Url */
+            download_url: string;
+            /** Expires In */
+            expires_in: number;
+            /** Storage Key */
+            storage_key: string;
+        };
+        /** MediaLimit */
+        MediaLimit: {
+            /** Max Bytes */
+            max_bytes: number;
+            /** Mime Types */
+            mime_types: string[];
+        };
+        /** MediaLimitsResponse */
+        MediaLimitsResponse: {
+            image: components["schemas"]["MediaLimit"];
+            listening_audio: components["schemas"]["MediaLimit"];
+            speaking_recording: components["schemas"]["MediaLimit"];
+        };
+        /** MediaUploadRequest */
+        MediaUploadRequest: {
+            /** Byte Size */
+            byte_size: number;
+            /** Mime Type */
+            mime_type: string;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "listening_audio" | "speaking_recording" | "image";
+        };
+        /** MediaUploadResponse */
+        MediaUploadResponse: {
+            /** Expires In */
+            expires_in: number;
+            /** Headers */
+            headers: {
+                [key: string]: string;
+            };
+            /** Max Bytes */
+            max_bytes: number;
+            /**
+             * Method
+             * @default PUT
+             * @constant
+             */
+            method: "PUT";
+            /** Storage Key */
+            storage_key: string;
+            /** Upload Url */
+            upload_url: string;
         };
         /** MistakeItem */
         MistakeItem: {
@@ -608,6 +733,10 @@ export interface components {
         /** TestCreateRequest */
         TestCreateRequest: {
             document: components["schemas"]["TestDocument"];
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
             /** @default draft */
             status: components["schemas"]["TestStatus"];
         };
@@ -651,6 +780,10 @@ export interface components {
         /** TestPatchRequest */
         TestPatchRequest: {
             document?: components["schemas"]["TestDocument"] | null;
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
             status?: components["schemas"]["TestStatus"] | null;
         };
         /** TestRecord */
@@ -667,6 +800,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
             mode: components["schemas"]["TestMode"];
             /** Payload */
             payload: {
@@ -693,6 +830,10 @@ export interface components {
         /** TestReplaceRequest */
         TestReplaceRequest: {
             document: components["schemas"]["TestDocument"];
+            /** Media Refs */
+            media_refs?: {
+                [key: string]: unknown;
+            } | null;
             status?: components["schemas"]["TestStatus"] | null;
         };
         /**
@@ -1142,6 +1283,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    create_media_download_media_downloads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaDownloadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDownloadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_media_limits_media_limits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaLimitsResponse"];
+                };
+            };
+        };
+    };
+    create_media_upload_media_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaUploadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

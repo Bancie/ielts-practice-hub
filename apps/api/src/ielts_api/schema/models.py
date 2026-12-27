@@ -27,6 +27,7 @@ class TestMeta(StrictModel):
 
 class AudioMetadata(StrictModel):
     url: str = Field(min_length=1)
+    storage_key: str | None = None
     duration_sec: int = Field(gt=0)
     mime_type: str = Field(min_length=1)
 

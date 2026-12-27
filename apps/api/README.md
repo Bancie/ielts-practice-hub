@@ -46,3 +46,12 @@ All other routes, including `/schema/v1`, require `Authorization: Bearer <token>
 - `PATCH /attempts/{id}` replaces the draft answers JSON. Reload with `GET /attempts/{id}`.
 - `POST /attempts/{id}/submit` auto-grades Reading and leaves Writing `submitted` for bot review.
 - `POST /attempts/{id}/review` creates a bot review and weakness links, then marks the attempt `reviewed`. `PUT` upserts the same review. Reads: `GET /attempts/{id}/review`, `GET /reviews`, `GET /reviews/{id}`, `GET /weakness-links`.
+
+## Media storage
+
+Set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `NEON_STORAGE_BUCKET` from the environment. The browser never receives those credentials.
+
+- `GET /media/limits` returns allowed MIME types and maximum sizes for Listening audio, Speaking recordings, and images.
+- `POST /media/uploads` validates purpose, MIME type, and declared size, then returns a storage key and a short-lived presigned PUT URL.
+- `POST /media/downloads` returns a short-lived presigned GET URL for an existing object.
+- Saving a test or attempt rejects unsafe media URLs and storage keys that are missing, oversized, or stored with a disallowed MIME type.

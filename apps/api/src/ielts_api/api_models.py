@@ -18,16 +18,19 @@ class ApiModel(BaseModel):
 class TestCreateRequest(ApiModel):
     document: TestDocument
     status: TestStatus = TestStatus.DRAFT
+    media_refs: dict[str, Any] | None = None
 
 
 class TestReplaceRequest(ApiModel):
     document: TestDocument
     status: TestStatus | None = None
+    media_refs: dict[str, Any] | None = None
 
 
 class TestPatchRequest(ApiModel):
     status: TestStatus | None = None
     document: TestDocument | None = None
+    media_refs: dict[str, Any] | None = None
 
 
 class TestRecord(ApiModel):
@@ -41,6 +44,7 @@ class TestRecord(ApiModel):
     duration_sec: int
     schema_version: str
     payload: dict[str, Any]
+    media_refs: dict[str, Any] | None = None
     published_at: datetime | None
     created_at: datetime
     updated_at: datetime
@@ -52,10 +56,12 @@ class TestListResponse(ApiModel):
 
 class AttemptAnswersRequest(ApiModel):
     answers: dict[str, Any] = Field(default_factory=dict)
+    media_refs: dict[str, Any] | None = None
 
 
 class AttemptSubmitRequest(ApiModel):
     answers: dict[str, Any] | None = None
+    media_refs: dict[str, Any] | None = None
 
 
 class AttemptRecord(ApiModel):
@@ -64,6 +70,7 @@ class AttemptRecord(ApiModel):
     skill: Skill
     status: AttemptStatus
     answers: dict[str, Any]
+    media_refs: dict[str, Any] | None = None
     raw_score: float | None
     band_score: float | None
     started_at: datetime
