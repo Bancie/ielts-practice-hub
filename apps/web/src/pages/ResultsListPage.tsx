@@ -59,7 +59,7 @@ export function ResultsListPage() {
                   </p>
                 </div>
                 <p className="text-sm text-neutral-600">
-                  {review.skill === 'writing'
+                  {review.skill === 'writing' || review.skill === 'speaking'
                     ? review.band_score != null
                       ? `Band ${formatBand(review.band_score)}`
                       : 'Reviewed'

@@ -20,6 +20,8 @@ PUBLIC_WRITING_SAMPLE_SLUG = "public-sample-writing-001"
 PUBLIC_WRITING_SAMPLE_RESOURCE = "public_sample_writing.json"
 PUBLIC_LISTENING_SAMPLE_SLUG = "public-sample-listening-001"
 PUBLIC_LISTENING_SAMPLE_RESOURCE = "public_sample_listening.json"
+PUBLIC_SPEAKING_SAMPLE_SLUG = "public-sample-speaking-001"
+PUBLIC_SPEAKING_SAMPLE_RESOURCE = "public_sample_speaking.json"
 
 
 def load_sample_payload(resource: str) -> dict[str, Any]:
@@ -39,6 +41,10 @@ def load_public_writing_sample_payload() -> dict[str, Any]:
 
 def load_public_listening_sample_payload() -> dict[str, Any]:
     return load_sample_payload(PUBLIC_LISTENING_SAMPLE_RESOURCE)
+
+
+def load_public_speaking_sample_payload() -> dict[str, Any]:
+    return load_sample_payload(PUBLIC_SPEAKING_SAMPLE_RESOURCE)
 
 
 def seed_published_sample(session: Session, payload: dict[str, Any]) -> Test:
@@ -90,11 +96,16 @@ def seed_public_listening_sample(session: Session) -> Test:
     return seed_published_sample(session, load_public_listening_sample_payload())
 
 
+def seed_public_speaking_sample(session: Session) -> Test:
+    return seed_published_sample(session, load_public_speaking_sample_payload())
+
+
 def seed_public_samples(session: Session) -> list[Test]:
     return [
         seed_public_sample(session),
         seed_public_writing_sample(session),
         seed_public_listening_sample(session),
+        seed_public_speaking_sample(session),
     ]
 
 

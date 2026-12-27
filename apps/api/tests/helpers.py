@@ -71,6 +71,15 @@ def writing_document(*, slug: str = "synthetic-writing-001") -> dict[str, Any]:
     return payload
 
 
+def speaking_document(*, slug: str = "synthetic-speaking-001") -> dict[str, Any]:
+    payload = deepcopy(load_fixture("speaking_valid.json"))
+    payload["meta"]["id"] = slug
+    speaking = payload.get("speaking")
+    if isinstance(speaking, dict):
+        speaking.pop("recording", None)
+    return payload
+
+
 def listening_document(
     *,
     question_count: int = 4,

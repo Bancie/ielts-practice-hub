@@ -1,16 +1,14 @@
 from __future__ import annotations
 
-from copy import deepcopy
-
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import load_fixture
 from helpers import (
     listening_answer_key,
     listening_document,
     reading_answer_key,
     reading_document,
+    speaking_document,
     writing_document,
 )
 
@@ -252,18 +250,13 @@ def test_listening_submit_grades_out_of_forty_and_locks_attempt(
     assert locked.status_code == 409
 
 
-def test_speaking_attempts_remain_unsupported(
+def test_speaking_attempt_can_be_started(
     api_client: TestClient,
     auth_headers: dict[str, str],
 ) -> None:
-    payload = deepcopy(load_fixture("speaking_valid.json"))
-    payload["meta"]["id"] = "speaking-attempt-blocked"
-    recording = payload["speaking"].get("recording")
-    if isinstance(recording, dict):
-        recording.pop("storage_key", None)
     created = api_client.post(
         "/tests",
-        json={"document": payload, "status": "published"},
+        json={"document": speaking_document(slug="speaking-attempt-start"), "status": "published"},
         headers=auth_headers,
     )
     assert created.status_code == 201
@@ -271,4 +264,8 @@ def test_speaking_attempts_remain_unsupported(
         f"/tests/{created.json()['id']}/attempts",
         headers=auth_headers,
     )
-    assert response.status_code == 400
+    assert response.status_code == 201
+    body = response.json()
+    assert body["skill"] == "speaking"
+    assert body["status"] == "in_progress"
+    assert body["answers"] == {}
