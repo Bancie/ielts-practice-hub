@@ -65,6 +65,25 @@ jobs:
       - run: uv run python -m ielts_api.seed
       - run: uv run pytest
 
+  intro-site:
+    name: Intro site lint, typecheck, test, and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/intro-site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/intro-site/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+
   schema-types:
     name: Generated OpenAPI types
     runs-on: ubuntu-latest

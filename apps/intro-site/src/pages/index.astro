@@ -1,0 +1,458 @@
+---
+import { Picture } from "astro:assets";
+import workspace from "../assets/images/practice-hub-v3-01-workspace-clean.png";
+import drawer from "../assets/images/practice-hub-v3-02-drawer-open.png";
+import review from "../assets/images/practice-hub-v3-03-split-chat-review.png";
+import exam from "../assets/images/practice-hub-v3-04-focus-exam.png";
+import "../styles/global.css";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/jetbrains-mono/600.css";
+
+const feedbackAction = `${import.meta.env.BASE_URL}api/feedback`;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Practice Hub · Bản phác thảo ý tưởng</title>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap">
+        <div class="mark">P</div>
+        <div class="brand">Practice Hub</div>
+        <div class="sp"></div>
+        <nav class="navlinks">
+          <a href="#ba">Vì sao cần</a>
+          <a href="#walk">Xem thử</a>
+        </nav>
+        <a class="btn navcta" href="#fb" style="height:40px">Góp ý cho mình</a>
+      </div>
+    </header>
+
+    <section class="hero" id="hero">
+      <div class="wrap">
+        <div class="copy">
+          <span class="badge hero-in"><span class="d"></span>Bản phác thảo ý tưởng</span>
+          <h1 class="hero-in">
+            Luyện đề môn nào cũng được,{" "}
+            <span class="hl"
+              >có AI đồng hành<svg viewBox="0 0 200 14" preserveAspectRatio="none" fill="none"
+                ><path
+                  d="M3 10C40 3 120 2 197 7"
+                  stroke="#2563EB"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  opacity=".45"></path></svg
+              ></span
+            >
+          </h1>
+          <p class="lead hero-in">
+            Practice Hub là một trang web giúp mọi người luyện đề cho bất kỳ môn nào với AI, từ
+            IELTS đến lập trình hay môn chuyên&nbsp;ngành.
+          </p>
+          <div class="heroacts hero-in">
+            <a class="btn pri" href="#walk"
+              >Xem thử ý tưởng
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                ><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+              ></a
+            >
+            <a class="btn sec" href="#fb">Góp ý cho mình</a>
+          </div>
+          <div class="subjects hero-in">
+            <span class="lbl">Dùng cho</span>
+            <span class="chip"><i style="background:#2563EB"></i>IELTS</span>
+            <span class="chip"><i style="background:#D97706"></i>Lập trình</span>
+            <span class="chip"><i style="background:#7C3AED"></i>Môn chuyên ngành</span>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="glow"></div>
+          <div class="shot back">
+            <Picture
+              src={exam}
+              formats={["avif", "webp"]}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 760px) 226px, 470px"
+              alt="Chế độ làm bài"
+              loading="eager"
+            />
+          </div>
+          <div class="shot front">
+            <Picture
+              src={workspace}
+              formats={["avif", "webp"]}
+              widths={[640, 960, 1280, 1600]}
+              sizes="(max-width: 760px) 300px, 640px"
+              alt="Màn hình chính Practice Hub"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+          <div class="float bub-user">Tạo cho mình 6 câu luyện False với Not Given nhé</div>
+          <div class="float bub-ai">
+            <div class="av">P</div>
+            <div>
+              <div class="who">Practice Agent</div>
+              <div class="t">Đề đã sẵn sàng. Làm xong mình <b>chấm và giải thích</b> ngay cạnh câu sai nhé.</div>
+            </div>
+          </div>
+          <div class="float grade">
+            <div class="ring mono">8/10</div>
+            <div>
+              <div class="a">Đã chấm xong</div>
+              <div class="b">Câu 4 cần xem lại</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ba reveal" id="ba">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Vì sao cần Practice Hub</span>
+          <h2>Tự ôn loay hoay, hay học tập trung?</h2>
+        </div>
+        <div class="grid">
+          <div class="card before">
+            <span class="tag">Trước khi có Practice Hub</span>
+            <div class="mess">
+              <div class="note n1"><span class="sq"></span>Tự tìm đề trên mạng</div>
+              <div class="note n2"><span class="sq"></span>Chatbot trả lời</div>
+              <div class="note n3"><span class="sq"></span>Ghi chú</div>
+              <div class="note n4"><span class="sq"></span>Đáp án để tự chấm</div>
+              <div class="note n5"><span class="sq"></span>Tra xem sai ở đâu</div>
+              <div class="note n6">…</div>
+            </div>
+            <h3>Mỗi thứ một nơi</h3>
+            <p>
+              Muốn ôn bài thì mình phải tự tìm đề, tự chấm, rồi lò mò tra xem sai ở đâu. Có hỏi
+              chatbot thì câu trả lời lại nằm lẫn trong khung chat, đề ở chỗ này, ghi chú ở chỗ khác.
+            </p>
+            <div class="pain">
+              <div class="lbl">Vì vậy mà</div>
+              <div class="it">
+                <span class="b"
+                  ><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    ><path d="M6 6l12 12M18 6L6 18"></path></svg
+                  ></span
+                >Vừa mất thời gian vừa dễ bỏ cuộc.
+              </div>
+              <div class="it">
+                <span class="b"
+                  ><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                    ><path d="M6 6l12 12M18 6L6 18"></path></svg
+                  ></span
+                >Hay bị sai lặp lại đúng lỗi cũ, vì chẳng ai nhắc mình.
+              </div>
+            </div>
+          </div>
+          <div class="arrowmid">
+            <div class="c">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                ><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+              >
+            </div>
+          </div>
+          <div class="card after">
+            <span class="tag">Khi có Practice Hub</span>
+            <div class="tidy">
+              <div class="chat">Tạo cho mình bài ôn phần False với Not Given</div>
+              <div class="row">
+                <div class="mini">
+                  <span class="ic"
+                    ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      ><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path></svg
+                    ></span
+                  >Đề AI soạn
+                </div>
+                <div class="mini">
+                  <span class="ic"
+                    ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                      ><path d="M5 12l5 5 9-10"></path></svg
+                    ></span
+                  >Bài đã chấm
+                </div>
+                <div class="mini">
+                  <span class="ic"
+                    ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                      ><path d="M5 6h14M5 12h14M5 18h9"></path></svg
+                    ></span
+                  >Ghi chú
+                </div>
+              </div>
+              <div class="ok">
+                <span class="ck"
+                  ><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"
+                    ><path d="M5 12l5 5 9-10"></path></svg
+                  ></span
+                >Tất cả nằm chung một chỗ
+              </div>
+            </div>
+            <h3>Gom hết vào một chỗ</h3>
+            <p>
+              Mình chỉ cần nhắn là cần ôn gì, AI sẽ ra đề, chấm bài và giải thích ngay cạnh câu sai.
+              Nó cũng tự nhớ những lỗi mình hay mắc để ra bài luyện đúng chỗ yếu.
+            </p>
+            <div class="pain">
+              <div class="lbl">Nhờ vậy</div>
+              <div class="it">
+                <span class="b"
+                  ><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
+                    ><path d="M5 12l5 5 9-10"></path></svg
+                  ></span
+                >Mình tập trung được vào việc học thật sự.
+              </div>
+              <div class="it">
+                <span class="b"
+                  ><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
+                    ><path d="M5 12l5 5 9-10"></path></svg
+                  ></span
+                >Biết rõ mình đang yếu chỗ nào và tiến bộ ra sao.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow">
+          <div class="ttl">Chỉ 3 bước là có bài để luyện</div>
+          <div class="step">
+            <div class="num">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                ><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg
+              >
+            </div>
+            <div>
+              <div class="n">BƯỚC 1</div>
+              <div class="t">Nhắn điều muốn ôn</div>
+              <div class="d">Bằng lời bình thường</div>
+            </div>
+          </div>
+          <div class="sep">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              ><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+            >
+          </div>
+          <div class="step">
+            <div class="num">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                ><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h4"></path></svg
+              >
+            </div>
+            <div>
+              <div class="n">BƯỚC 2</div>
+              <div class="t">AI soạn đề</div>
+              <div class="d">Đúng phần mình cần</div>
+            </div>
+          </div>
+          <div class="sep">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              ><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+            >
+          </div>
+          <div class="step">
+            <div class="num">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                ><path d="M4 12.5l5 5L20 6.5"></path></svg
+              >
+            </div>
+            <div>
+              <div class="n">BƯỚC 3</div>
+              <div class="t">Làm bài, được chấm</div>
+              <div class="d">Giải thích ngay cạnh câu sai</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="walk" id="walk">
+      <div class="wrap">
+        <div class="head reveal">
+          <span class="kicker">Xem thử các màn hình</span>
+          <h2>Practice Hub sẽ trông như thế này</h2>
+          <p class="sub">Bốn màn hình phác thảo, từ lúc nhắn cho AI đến lúc làm bài.</p>
+        </div>
+
+        <div class="wk reveal">
+          <div class="txt">
+            <div class="no mono">01</div>
+            <h3>Chọn môn và nhắn cho AI để nhận đề</h3>
+            <p>
+              Chọn môn ở bên trái, rồi nhắn điều mình muốn ôn. AI soạn đề và gửi lại ngay trong cuộc
+              trò chuyện, bấm một nút là vào làm.
+            </p>
+          </div>
+          <div class="frame tilt-l">
+            <div class="in">
+              <Picture
+                src={workspace}
+                formats={["avif", "webp"]}
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 760px) 92vw, 500px"
+                alt="Màn chính"
+                loading="lazy"
+              />
+            </div>
+            <div class="pin" style="left:12px;bottom:26px"><span class="k">1</span>Đề vừa được soạn xong</div>
+          </div>
+        </div>
+
+        <div class="wk rev reveal">
+          <div class="txt">
+            <div class="no mono">02</div>
+            <h3>Mở ngăn bên phải để xem lại đề, ghi chú và tài liệu</h3>
+            <p>
+              Những đề đã làm, ghi chú nhanh và tài liệu đang dùng của buổi học được gom vào một ngăn
+              kéo. Cần thì mở ra, không cần thì đóng lại cho gọn.
+            </p>
+          </div>
+          <div class="frame tilt-r">
+            <div class="in">
+              <Picture
+                src={drawer}
+                formats={["avif", "webp"]}
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 760px) 92vw, 500px"
+                alt="Ngăn bên phải"
+                loading="lazy"
+              />
+            </div>
+            <div class="pin" style="right:12px;top:24px"><span class="k">2</span>Ngăn kéo của buổi học</div>
+          </div>
+        </div>
+
+        <div class="wk reveal">
+          <div class="txt">
+            <div class="no mono">03</div>
+            <h3>Xem bài đã chấm và hỏi AI ngay câu sai</h3>
+            <p>Bài đã chấm nằm ngay cạnh khung chat. Thấy câu nào sai, cứ hỏi thẳng vì sao, AI giải thích ngay tại chỗ.</p>
+          </div>
+          <div class="frame tilt-l">
+            <div class="in">
+              <Picture
+                src={review}
+                formats={["avif", "webp"]}
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 760px) 92vw, 500px"
+                alt="Xem bài chấm"
+                loading="lazy"
+              />
+            </div>
+            <div class="pin" style="left:12px;bottom:26px"><span class="k">3</span>Hỏi vì sao câu 4 sai</div>
+          </div>
+        </div>
+
+        <div class="wk rev reveal">
+          <div class="txt">
+            <div class="no mono">04</div>
+            <h3>Chế độ làm bài chỉ còn đề và đồng hồ</h3>
+            <p>
+              Khi làm bài, mọi thứ xung quanh được ẩn đi. Chỉ còn bài đọc, câu hỏi và đồng hồ, để mình
+              tập trung như lúc thi thật.
+            </p>
+          </div>
+          <div class="frame tilt-r">
+            <div class="in">
+              <Picture
+                src={exam}
+                formats={["avif", "webp"]}
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 760px) 92vw, 500px"
+                alt="Chế độ làm bài"
+                loading="lazy"
+              />
+            </div>
+            <div class="pin" style="right:12px;top:24px"><span class="k">4</span>Chỉ còn đề và đồng hồ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fb reveal" id="fb">
+      <div class="wrap">
+        <div class="fbbox">
+          <div>
+            <span class="kicker">Góp ý giúp mình</span>
+            <h2>Mọi người thấy ý này thế nào?</h2>
+            <p class="sub">
+              Practice Hub vẫn đang là bản phác thảo. Vài câu góp ý ngắn của mọi người sẽ giúp mình
+              biết nên làm tiếp ra sao.
+            </p>
+            <div class="thanks">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93B4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                ><path d="M12 21s-7-4.4-9.3-8.6C1 9 3.3 5 7 5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.7 0 6 4 4.3 7.4C19 16.6 12 21 12 21z"></path></svg
+              >Cảm ơn mọi người đã xem tới đây!
+            </div>
+          </div>
+          <form class="form" id="feedback-form" method="post" action={feedbackAction} novalidate>
+            <fieldset class="q">
+              <legend class="qt"><span class="qn">01</span>Ý tưởng này nghe thế nào?</legend>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="idea" value="great" />Rất hay</label>
+                <label class="opt"><input type="radio" name="idea" value="ok" />Cũng ổn</label>
+                <label class="opt"><input type="radio" name="idea" value="unclear" />Chưa rõ lắm</label>
+              </div>
+            </fieldset>
+            <fieldset class="q">
+              <legend class="qt"><span class="qn">02</span>Nếu có, mọi người có muốn dùng thử không?</legend>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="intent" value="yes" />Có, muốn thử</label>
+                <label class="opt"><input type="radio" name="intent" value="later" />Để xem đã</label>
+                <label class="opt"><input type="radio" name="intent" value="no" />Chưa cần</label>
+              </div>
+            </fieldset>
+            <div class="q">
+              <label class="qt" for="concern"><span class="qn">03</span>Chỗ nào khiến mọi người còn băn khoăn?</label>
+              <textarea class="ta" id="concern" name="concern" maxlength="1000" placeholder="Viết vài dòng ở đây nhé..."></textarea>
+            </div>
+            <div class="q">
+              <label class="qt" for="email"
+                >Email nếu muốn dùng thử sau này
+                <span style="font-weight:400;color:#A1A1AA">(không bắt buộc)</span></label
+              >
+              <div class="emailrow">
+                <input class="inp" id="email" name="email" type="email" maxlength="254" placeholder="email@example.com" />
+                <button class="send" id="feedback-submit" type="submit"
+                  >Gửi góp ý
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                    ><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+                  ></button
+                >
+              </div>
+            </div>
+            <div class="hp" hidden>
+              <label for="company">Company</label>
+              <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <p class="status" id="feedback-status" role="status" aria-live="polite"></p>
+            <div class="hint">Không cần đăng nhập. Góp ý chỉ gửi cho mình.</div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap foot">
+        <span>Practice Hub · Bản phác thảo ý tưởng</span>
+        <span>Luyện đề mọi môn với AI</span>
+      </div>
+    </footer>
+
+    <script>
+      import "../scripts/motion.ts";
+      import "../scripts/feedback-form.ts";
+    </script>
+  </body>
+</html>

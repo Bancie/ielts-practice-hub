@@ -1,0 +1,5 @@
+.astro/
+.wrangler/
+.dev.vars
+src/lib/built-path.ts
+.dist-staging/

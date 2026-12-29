@@ -1,0 +1,14 @@
+"$schema" = "./node_modules/wrangler/config-schema.json"
+name = "practice-hub-intro"
+compatibility_date = "2026-12-29"
+pages_build_output_dir = "./dist"
+
+[vars]
+INTRO_SITE_PATH = "B78UXLHI8lrY6SpMfKcWNwJ4"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "practice-hub-intro-feedback"
+database_id = "00000000-0000-0000-0000-000000000000"
+preview_database_id = "DB"
+migrations_dir = "migrations"
