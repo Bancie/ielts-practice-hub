@@ -22,10 +22,13 @@ import {
   PREVIEW_TITLE,
   PREVIEW_TWITTER_CARD,
 } from "../lib/link-preview";
+import { DEMO_POSTER_FILE, DEMO_VIDEO_FILE } from "../lib/demo-media";
 import { absoluteSiteUrl, resolveSiteOrigin } from "../lib/site-origin";
 import { resolveSitePath } from "../lib/site-path";
 
 const feedbackAction = `${import.meta.env.BASE_URL}api/feedback`;
+const demoVideoSrc = `${import.meta.env.BASE_URL}${DEMO_VIDEO_FILE}`;
+const demoPosterSrc = `${import.meta.env.BASE_URL}${DEMO_POSTER_FILE}`;
 const siteOrigin = resolveSiteOrigin();
 const sitePath = resolveSitePath();
 const previewUrl = absoluteSiteUrl(siteOrigin, sitePath);
@@ -73,6 +76,7 @@ const previewImageUrl = absoluteSiteUrl(
         <nav class="navlinks">
           <a href="#ba">Vì sao cần</a>
           <a href="#walk">Xem thử</a>
+          <a href="#demo">Demo</a>
         </nav>
         <a class="btn navcta" href="#fb" style="height:40px">Góp ý cho mình</a>
       </div>
@@ -419,6 +423,48 @@ const previewImageUrl = absoluteSiteUrl(
       </div>
     </section>
 
+    <section class="demo reveal" id="demo">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Khi dùng thật</span>
+          <h2>Practice Hub sẽ hoạt động như thế này</h2>
+          <p class="sub">Đoạn demo ngắn cho thấy luồng luyện đề khi dùng thật, từ lúc nhắn AI đến lúc làm bài.</p>
+        </div>
+        <div class="demo-frame">
+          <div class="in">
+            <video
+              id="demo-video"
+              class="demo-video"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={demoPosterSrc}
+              data-src={demoVideoSrc}
+              width="1920"
+              height="1080"
+              aria-label="Video demo Practice Hub khi dùng thật"
+            ></video>
+          </div>
+          <button
+            class="demo-toggle"
+            id="demo-toggle"
+            type="button"
+            aria-controls="demo-video"
+            aria-pressed="false"
+            aria-label="Phát video demo"
+          >
+            <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+              ><path d="M8 5.5v13l11-6.5z"></path></svg
+            >
+            <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+              ><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"></path></svg
+            >
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="fb reveal" id="fb">
       <div class="wrap">
         <div class="fbbox">
@@ -491,6 +537,7 @@ const previewImageUrl = absoluteSiteUrl(
 
     <script>
       import "../scripts/motion.ts";
+      import "../scripts/demo-video.ts";
       import "../scripts/feedback-form.ts";
     </script>
   </body>
