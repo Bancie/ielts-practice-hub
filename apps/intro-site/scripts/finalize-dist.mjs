@@ -80,3 +80,13 @@ Disallow: /
 if (existsSync(resolve(root, "public/_headers"))) {
   cpSync(resolve(root, "public/_headers"), resolve(dist, "_headers"));
 }
+
+for (const file of ["favicon.ico", "favicon.svg"]) {
+  const fromPublic = resolve(root, "public", file);
+  const fromNested = resolve(nested, file);
+  if (existsSync(fromPublic)) {
+    cpSync(fromPublic, resolve(dist, file));
+  } else if (existsSync(fromNested)) {
+    cpSync(fromNested, resolve(dist, file));
+  }
+}

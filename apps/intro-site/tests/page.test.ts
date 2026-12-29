@@ -38,5 +38,7 @@ describe("built intro site", () => {
     expect(headers).toContain("X-Robots-Tag: noindex, nofollow");
     const robots = readFileSync(resolve(dist, "robots.txt"), "utf8");
     expect(robots).not.toContain(DEFAULT_SITE_PATH);
+    expect(existsSync(resolve(dist, "favicon.ico"))).toBe(true);
+    expect(existsSync(resolve(dist, "favicon.svg"))).toBe(true);
   });
 });

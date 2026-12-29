@@ -20,6 +20,8 @@ const feedbackAction = `${import.meta.env.BASE_URL}api/feedback`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <title>Practice Hub · Bản phác thảo ý tưởng</title>
     <script is:inline>
       document.documentElement.classList.add("js");
@@ -420,7 +422,7 @@ const feedbackAction = `${import.meta.env.BASE_URL}api/feedback`;
             <div class="q">
               <label class="qt" for="email"
                 >Email nếu muốn dùng thử sau này
-                <span style="font-weight:400;color:#A1A1AA">(không bắt buộc)</span></label
+                <span class="email-note">(không bắt buộc)</span></label
               >
               <div class="emailrow">
                 <input class="inp" id="email" name="email" type="email" maxlength="254" placeholder="email@example.com" />

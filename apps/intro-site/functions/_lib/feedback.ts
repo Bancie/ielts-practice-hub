@@ -9,6 +9,20 @@ export const MAX_BODY_BYTES = 8192;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROBOTS_HEADER = "noindex, nofollow";
 
+const HTML_MESSAGES: Record<string, string> = {
+  missing_choice: "Bạn chọn giúp mình hai câu bắt buộc nhé.",
+  invalid_choice: "Lựa chọn chưa hợp lệ. Bạn chọn lại giúp mình nhé.",
+  invalid_concern: "Phần băn khoăn chưa hợp lệ.",
+  concern_too_long: "Phần băn khoăn tối đa 1000 ký tự.",
+  invalid_email: "Email chưa đúng định dạng.",
+  invalid_payload: "Chưa gửi được. Bạn thử lại giúp mình nhé.",
+  too_large: "Nội dung gửi quá dài. Bạn rút ngắn rồi thử lại nhé.",
+  store_failed: "Chưa gửi được. Bạn thử lại giúp mình nhé.",
+  forbidden: "Chưa gửi được. Bạn thử lại giúp mình nhé.",
+  not_found: "Không tìm thấy trang.",
+  method_not_allowed: "Chỉ nhận góp ý bằng cách gửi form.",
+};
+
 export type IdeaValue = (typeof IDEA_VALUES)[number];
 export type IntentValue = (typeof INTENT_VALUES)[number];
 
@@ -34,17 +48,80 @@ export type FeedbackInput = {
 
 type JsonResult = { ok: true } | { ok: false; error: string };
 
-function jsonResponse(body: JsonResult, status: number, extra?: HeadersInit) {
-  const headers = new Headers(extra);
-  headers.set("content-type", "application/json; charset=utf-8");
-  headers.set("X-Robots-Tag", ROBOTS_HEADER);
-  headers.set("Cache-Control", "no-store");
-  return new Response(JSON.stringify(body), { status, headers });
+function wantsHtml(request: Request): boolean {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    return false;
+  }
+  if (
+    contentType.includes("application/x-www-form-urlencoded") ||
+    contentType.includes("multipart/form-data")
+  ) {
+    return true;
+  }
+  return (request.headers.get("accept") ?? "").includes("text/html");
 }
 
-function methodNotAllowed() {
-  return jsonResponse({ ok: false, error: "method_not_allowed" }, 405, {
-    Allow: "POST",
+function htmlPage(options: {
+  title: string;
+  message: string;
+  sitePath: string;
+  status: number;
+  extra?: HeadersInit;
+}) {
+  const headers = new Headers(options.extra);
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("X-Robots-Tag", ROBOTS_HEADER);
+  headers.set("Cache-Control", "no-store");
+  const body = `<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>${options.title}</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+        font-family: sans-serif; background: #faf9f6; color: #18181b; }
+      main { max-width: 36rem; padding: 24px; text-align: center; }
+      a { color: #2563eb; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>${options.title}</h1>
+      <p>${options.message}</p>
+      <p><a href="/${options.sitePath}/">Quay lại trang giới thiệu</a></p>
+    </main>
+  </body>
+</html>`;
+  return new Response(body, { status: options.status, headers });
+}
+
+function respond(
+  request: Request,
+  sitePath: string,
+  body: JsonResult,
+  status: number,
+  extra?: HeadersInit,
+) {
+  if (!wantsHtml(request)) {
+    const headers = new Headers(extra);
+    headers.set("content-type", "application/json; charset=utf-8");
+    headers.set("X-Robots-Tag", ROBOTS_HEADER);
+    headers.set("Cache-Control", "no-store");
+    return new Response(JSON.stringify(body), { status, headers });
+  }
+
+  const error = body.ok ? "" : body.error;
+  return htmlPage({
+    title: body.ok ? "Đã gửi góp ý" : "Chưa gửi được góp ý",
+    message: body.ok
+      ? "Cảm ơn bạn đã góp ý. Mình đã nhận được rồi."
+      : (HTML_MESSAGES[error] ?? HTML_MESSAGES.invalid_payload),
+    sitePath,
+    status,
+    extra,
   });
 }
 
@@ -150,16 +227,27 @@ async function readBody(request: Request): Promise<unknown> {
   if (buffer.byteLength > MAX_BODY_BYTES) {
     throw new Error("too_large");
   }
-  const text = new TextDecoder().decode(buffer);
   if (contentType.includes("application/json")) {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(new TextDecoder().decode(buffer)) as unknown;
   }
   if (
     contentType.includes("application/x-www-form-urlencoded") ||
     contentType.includes("multipart/form-data")
   ) {
-    const params = new URLSearchParams(text);
-    return Object.fromEntries(params.entries());
+    const formRequest = new Request(request.url, {
+      method: "POST",
+      headers: request.headers,
+      body: buffer,
+    });
+    const form = await formRequest.formData();
+    const payload: Record<string, string> = {};
+    for (const [key, value] of form.entries()) {
+      if (typeof value !== "string") {
+        throw new Error("unsupported_type");
+      }
+      payload[key] = value;
+    }
+    return payload;
   }
   throw new Error("unsupported_type");
 }
@@ -169,21 +257,28 @@ export async function handleFeedbackRequest(
   env: FeedbackEnv,
   siteParam: string,
 ): Promise<Response> {
-  if (siteParam !== expectedSitePath(env)) {
-    return jsonResponse({ ok: false, error: "not_found" }, 404);
+  const sitePath = expectedSitePath(env);
+  if (siteParam !== sitePath) {
+    return respond(request, sitePath, { ok: false, error: "not_found" }, 404);
   }
 
   if (request.method !== "POST") {
-    return methodNotAllowed();
+    return respond(
+      request,
+      sitePath,
+      { ok: false, error: "method_not_allowed" },
+      405,
+      { Allow: "POST" },
+    );
   }
 
   if (!isSameOrigin(request)) {
-    return jsonResponse({ ok: false, error: "forbidden" }, 403);
+    return respond(request, sitePath, { ok: false, error: "forbidden" }, 403);
   }
 
   const contentLength = request.headers.get("content-length");
   if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
-    return jsonResponse({ ok: false, error: "too_large" }, 413);
+    return respond(request, sitePath, { ok: false, error: "too_large" }, 413);
   }
 
   let raw: unknown;
@@ -192,17 +287,17 @@ export async function handleFeedbackRequest(
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message === "too_large") {
-      return jsonResponse({ ok: false, error: "too_large" }, 413);
+      return respond(request, sitePath, { ok: false, error: "too_large" }, 413);
     }
-    return jsonResponse({ ok: false, error: "invalid_payload" }, 400);
+    return respond(request, sitePath, { ok: false, error: "invalid_payload" }, 400);
   }
 
   const parsed = parsePayload(raw);
   if ("error" in parsed) {
-    return jsonResponse({ ok: false, error: parsed.error }, 400);
+    return respond(request, sitePath, { ok: false, error: parsed.error }, 400);
   }
   if (parsed.honeypot) {
-    return jsonResponse({ ok: true }, 200);
+    return respond(request, sitePath, { ok: true }, 200);
   }
 
   try {
@@ -221,8 +316,8 @@ export async function handleFeedbackRequest(
       .run();
   } catch {
     console.error("feedback_store_failed");
-    return jsonResponse({ ok: false, error: "store_failed" }, 500);
+    return respond(request, sitePath, { ok: false, error: "store_failed" }, 500);
   }
 
-  return jsonResponse({ ok: true }, 200);
+  return respond(request, sitePath, { ok: true }, 200);
 }

@@ -31,10 +31,16 @@ function notFound(): Response {
   );
 }
 
+const PUBLIC_ROOT_FILES = new Set(["/favicon.ico", "/favicon.svg", "/robots.txt"]);
+
 export const onRequest: PagesFunction<Env> = async (context) => {
   const url = new URL(context.request.url);
   const prefix = `/${sitePath(context.env)}`;
   const path = url.pathname;
+
+  if (PUBLIC_ROOT_FILES.has(path)) {
+    return withRobots(await context.next());
+  }
 
   if (path !== prefix && !path.startsWith(`${prefix}/`)) {
     return notFound();

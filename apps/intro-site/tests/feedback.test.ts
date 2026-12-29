@@ -56,12 +56,20 @@ function envWith(db: ReturnType<typeof createDb>): FeedbackEnv {
 
 function post(
   body: unknown,
-  init?: { origin?: string | null; contentType?: string; path?: string },
+  init?: {
+    origin?: string | null;
+    contentType?: string;
+    path?: string;
+    accept?: string;
+  },
 ) {
   const path = init?.path ?? `/${DEFAULT_SITE_PATH}/api/feedback`;
   const headers = new Headers({
     "content-type": init?.contentType ?? "application/json",
   });
+  if (init?.accept) {
+    headers.set("accept", init.accept);
+  }
   if (init?.origin !== null) {
     headers.set("origin", init?.origin ?? "https://intro.example");
   }
@@ -70,6 +78,10 @@ function post(
     headers,
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
+}
+
+function formBody(fields: Record<string, string>) {
+  return new URLSearchParams(fields).toString();
 }
 
 const validBody = {
@@ -218,5 +230,83 @@ describe("feedback Pages Function", () => {
 
     expect(response.status).toBe(404);
     expect(db.rows).toHaveLength(0);
+  });
+
+  it("returns Vietnamese HTML after a successful form POST", async () => {
+    const db = createDb();
+    const response = await handleFeedbackRequest(
+      post(formBody(validBody), {
+        contentType: "application/x-www-form-urlencoded",
+        accept: "text/html",
+      }),
+      envWith(db),
+      DEFAULT_SITE_PATH,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    const html = await response.text();
+    expect(html).toContain("Cảm ơn bạn đã góp ý. Mình đã nhận được rồi.");
+    expect(html).toContain(`href="/${DEFAULT_SITE_PATH}/"`);
+    expect(html).not.toContain('{"ok":true}');
+    expect(db.rows).toHaveLength(1);
+  });
+
+  it("returns Vietnamese HTML when a form POST is missing a choice", async () => {
+    const db = createDb();
+    const response = await handleFeedbackRequest(
+      post(formBody({ ...validBody, idea: "" }), {
+        contentType: "application/x-www-form-urlencoded",
+        accept: "text/html",
+      }),
+      envWith(db),
+      DEFAULT_SITE_PATH,
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    const html = await response.text();
+    expect(html).toContain("Bạn chọn giúp mình hai câu bắt buộc nhé.");
+    expect(html).toContain(`href="/${DEFAULT_SITE_PATH}/"`);
+    expect(db.rows).toHaveLength(0);
+  });
+
+  it("returns Vietnamese HTML after a multipart form POST", async () => {
+    const db = createDb();
+    const form = new FormData();
+    for (const [key, value] of Object.entries(validBody)) {
+      form.set(key, value);
+    }
+    const response = await handleFeedbackRequest(
+      new Request(`https://intro.example/${DEFAULT_SITE_PATH}/api/feedback`, {
+        method: "POST",
+        headers: {
+          origin: "https://intro.example",
+          accept: "text/html",
+        },
+        body: form,
+      }),
+      envWith(db),
+      DEFAULT_SITE_PATH,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(await response.text()).toContain("Cảm ơn bạn đã góp ý. Mình đã nhận được rồi.");
+    expect(db.rows).toHaveLength(1);
+  });
+
+  it("keeps JSON for fetch clients that send application/json", async () => {
+    const db = createDb();
+    const response = await handleFeedbackRequest(
+      post(validBody, { accept: "text/html" }),
+      envWith(db),
+      DEFAULT_SITE_PATH,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    await expect(response.json()).resolves.toEqual({ ok: true });
   });
 });
