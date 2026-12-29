@@ -72,8 +72,10 @@ describe("built intro site", () => {
     expect(html).not.toMatch(/navlinks[\s\S]*Góp ý<\/a>/);
     expect(html).toContain("Xem bài đã chấm và hỏi AI ngay câu sai");
     expect(html).toContain("Chế độ làm bài chỉ còn đề và đồng hồ");
-    expect(html).toContain("Practice Hub sẽ hoạt động như thế này");
-    expect(html).toContain("Khi dùng thật");
+    expect(html).toContain("Xem một buổi luyện đề mẫu");
+    expect(html).toContain("Demo ý tưởng");
+    expect(html).not.toContain("Khi dùng thật");
+    expect(html).not.toContain("khi dùng thật");
     expect(html).toContain('href="#demo"');
     expect(html).toContain("Góp ý giúp mình");
     expect(html).toContain("Mọi người thấy ý này thế nào?");

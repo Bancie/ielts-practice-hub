@@ -131,11 +131,16 @@ h2{font-size:42px;line-height:1.15;letter-spacing:-.03em;font-weight:700;margin-
 
 .demo{padding:44px 0 52px;background:var(--paper2);border-top:1px solid var(--line)}
 .demo .head{max-width:760px;margin-bottom:22px}
-.demo-frame{position:relative;border-radius:18px;padding:10px;background:var(--paper);border:1px solid var(--line);width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.demo-frame .in{position:relative;width:100%;border-radius:11px;overflow:hidden;border:1px solid #E1DDD3;box-shadow:0 24px 48px -22px rgba(24,24,27,.3);aspect-ratio:16/9;background:#fff}
+.demo h2{text-wrap:balance}
+.demo-frame{position:relative;border-radius:18px;padding:10px;background:var(--paper);border:1px solid var(--line);width:100%}
+.demo-frame .in{position:relative;border-radius:11px;overflow:hidden;border:1px solid #E1DDD3;box-shadow:0 24px 48px -22px rgba(24,24,27,.3);aspect-ratio:16/9;background:#fff}
 .demo-video{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
-.demo-toggle{width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(24,24,27,.04)}
+.demo-toggle{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.78);color:var(--ink);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 18px -12px rgba(24,24,27,.4);backdrop-filter:blur(8px);opacity:.42;transition:opacity .18s ease,background .18s ease}
 html.js .demo-toggle{display:inline-flex}
+.demo-frame:hover .demo-toggle,.demo-toggle:focus-visible,.demo-toggle:hover{opacity:1;background:rgba(255,255,255,.94)}
+@media (hover:none){
+  .demo-toggle{opacity:.78}
+}
 .demo-toggle .icon-pause{display:none}
 .demo-toggle[aria-pressed="true"] .icon-play{display:none}
 .demo-toggle[aria-pressed="true"] .icon-pause{display:block}
@@ -249,7 +254,7 @@ html.js .shot{transition:opacity .6s ease,transform .6s ease}
   .wk h3{font-size:24px}
   .demo{padding:36px 0 40px}
   .demo-frame{padding:8px;border-radius:16px}
-  .demo-toggle{width:36px;height:36px}
+  .demo-toggle{top:10px;right:10px;width:36px;height:36px}
   .fbbox,.fbbox>*{min-width:0}
   .fbbox{padding:36px 22px;gap:30px;border-radius:24px}
   .fbbox h2{font-size:28px}

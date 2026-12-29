@@ -35,7 +35,7 @@ INTRO_SITE_PATH='your-new-path' INTRO_SITE_ORIGIN='https://intro.example' npm ru
 
 `INTRO_SITE_ORIGIN` is optional for local builds. If it is unset, the build uses `http://127.0.0.1:8788`, which matches `wrangler pages dev`. Production deploys must set the real public origin. The built `og:url`, `og:image`, and `twitter:image` values are `INTRO_SITE_ORIGIN` plus `/<INTRO_SITE_PATH>/` and `/<INTRO_SITE_PATH>/og-image.png`.
 
-The preview image is served under the same path prefix as the other site assets. The product demo video and poster are public files served under that same prefix: `practice-hub-demo-30s.mp4` and `practice-hub-demo-poster.jpg`.
+The preview image is served under the same path prefix as the other site assets. The product demo video and poster are public files served under that same prefix: `practice-hub-demo-30s.mp4` and `practice-hub-demo-poster.jpg`. Pages Functions answer `Range` requests for the MP4 with `206 Partial Content`, which Safari needs to play the demo.
 
 `robots.txt` keeps `User-agent: *` as `Disallow: /`, and allows these verified preview crawler tokens to fetch any path: `facebookexternalhit`, `Twitterbot`, `Slackbot-LinkExpanding`, `Slack-ImgProxy`, `Discordbot`, `WhatsApp`, and `LinkedInBot`. Telegram and Zalo do not publish a crawler token that could be verified, so they are not listed.
 

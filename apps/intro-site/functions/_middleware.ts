@@ -1,4 +1,5 @@
 import { DEFAULT_SITE_PATH, normalizeSitePath } from "../src/lib/site-path";
+import { maybeServeByteRange } from "./_lib/media-range";
 
 type Env = {
   INTRO_SITE_PATH?: string;
@@ -47,5 +48,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   const response = await context.next();
+  if (path.endsWith(".mp4")) {
+    return withRobots(await maybeServeByteRange(context.request, response));
+  }
   return withRobots(response);
 };
