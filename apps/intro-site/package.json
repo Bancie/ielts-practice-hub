@@ -1,0 +1,27 @@
+{
+  "name": "practice-hub-intro-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node ./scripts/write-site-path.mjs && astro dev",
+    "build": "node ./scripts/write-site-path.mjs && astro build && node ./scripts/finalize-dist.mjs",
+    "preview": "astro preview",
+    "lint": "astro check",
+    "typecheck": "astro check",
+    "test": "npm run build && vitest run",
+    "pages:dev": "npm run build && wrangler pages dev dist --d1 DB"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
+    "astro": "^7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

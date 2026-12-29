@@ -7,6 +7,7 @@ Contributor rules for humans and coding agents working in `Bancie/ielts-practice
 - Monorepo with two apps:
   - `apps/web`: React + Vite + TypeScript + Tailwind. Apple minimalist / Liquid Glass clean UI.
   - `apps/api`: Python FastAPI + Pydantic v2 + SQLAlchemy + Alembic, managed with `uv`.
+- `apps/intro-site` is a standalone Astro landing page for the Practice Hub idea sketch. It uses the approved Warm Paper style, which is separate from the `apps/web` UI guidelines.
 - Data: Neon PostgreSQL. Use JSONB for test payloads and attempt answers; use relational columns for stats.
 - Media: Neon Object Storage for audio and images.
 - Deploy both apps on Railway.
@@ -42,6 +43,15 @@ uv sync
 uv run uvicorn ielts_api.main:app --reload --host 127.0.0.1 --port 8000
 uv run ruff check .
 uv run pytest
+
+# Intro site
+cd apps/intro-site
+npm install
+npm run dev
+npm run lint
+npm run typecheck
+npm run test
+npm run build
 ```
 
 Read secrets only from environment variables. Never commit `.env` files.
@@ -71,6 +81,13 @@ Every change must pass these gates before a pull request is ready:
 
 - `uv run ruff check .`
 - `uv run pytest` (database tests need `DATABASE_URL`)
+
+**Intro site (`apps/intro-site`)**
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run test`
+- `npm run build`
 
 Also regenerate OpenAPI types and confirm they are current:
 
@@ -111,6 +128,16 @@ Follow an Apple minimalist / Liquid Glass style:
 - Never commit copyrighted Cambridge IELTS PDFs, audio, images, or JSON derived from them.
 - Git may contain code, schema, and one public sample test from IELTS.org or a synthetic fixture for CI.
 - Store real practice media outside Git, in Neon Object Storage.
+
+## Linear issue workflow
+
+When given a Linear issue id or delegated an issue, read the issue through Linear MCP and treat it as the source of truth. Read the description, the Cursor agent prompt, comments, and Resources.
+
+- Create a new branch from the Base branch named in the issue and open the pull request into that Base branch.
+- Agents may comment progress or a summary on the issue.
+- Do not change issue state, assignee, labels, or description, and do not create new issues.
+- Do not merge the pull request.
+- Do not commit secrets or book content.
 
 ## Pull requests
 
