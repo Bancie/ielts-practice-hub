@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderRobotsTxt } from "../src/lib/preview-crawlers.ts";
 import { resolveSitePath } from "../src/lib/site-path.ts";
 
 const sitePath = resolveSitePath(process.env.INTRO_SITE_PATH);
@@ -70,12 +71,7 @@ writeFileSync(
   X-Robots-Tag: noindex, nofollow
 `,
 );
-writeFileSync(
-  resolve(dist, "robots.txt"),
-  `User-agent: *
-Disallow: /
-`,
-);
+writeFileSync(resolve(dist, "robots.txt"), renderRobotsTxt());
 
 if (existsSync(resolve(root, "public/_headers"))) {
   cpSync(resolve(root, "public/_headers"), resolve(dist, "_headers"));

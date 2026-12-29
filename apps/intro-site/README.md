@@ -25,6 +25,20 @@ INTRO_SITE_PATH='your-new-path' npm run build
 
 If you change the path, also set the same `INTRO_SITE_PATH` value in the Cloudflare Pages environment so the Function and middleware accept that prefix.
 
+## Link preview origin
+
+Open Graph and Twitter image URLs must be absolute. Set `INTRO_SITE_ORIGIN` at build time to the public origin only, with no path:
+
+```bash
+INTRO_SITE_PATH='your-new-path' INTRO_SITE_ORIGIN='https://intro.example' npm run build
+```
+
+`INTRO_SITE_ORIGIN` is optional for local builds. If it is unset, the build uses `http://127.0.0.1:8788`, which matches `wrangler pages dev`. Production deploys must set the real public origin. The built `og:url`, `og:image`, and `twitter:image` values are `INTRO_SITE_ORIGIN` plus `/<INTRO_SITE_PATH>/` and `/<INTRO_SITE_PATH>/og-image.png`.
+
+The preview image is served under the same path prefix as the other site assets.
+
+`robots.txt` keeps `User-agent: *` as `Disallow: /`, and allows these verified preview crawler tokens to fetch any path: `facebookexternalhit`, `Twitterbot`, `Slackbot-LinkExpanding`, `Slack-ImgProxy`, `Discordbot`, `WhatsApp`, and `LinkedInBot`. Telegram and Zalo do not publish a crawler token that could be verified, so they are not listed.
+
 ## Run locally
 
 ```bash
@@ -66,6 +80,7 @@ Do not create Cloudflare resources from this repository change. When you are rea
    - Output directory: `dist`
 5. Bind D1 as `DB`.
 6. Set a new `INTRO_SITE_PATH` for the production build and the Pages environment.
-7. Do not add a sitemap. Keep `robots.txt` as `Disallow: /` without writing the secret path.
+7. Set `INTRO_SITE_ORIGIN` for the production build to the public Pages origin, with no path.
+8. Do not add a sitemap. Keep `User-agent: *` as `Disallow: /` and do not write the secret path into `robots.txt`. Verified chat preview crawlers are allowed to fetch any path so link cards can load.
 
 No secrets are required to install, build, or test locally.

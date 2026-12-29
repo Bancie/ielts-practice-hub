@@ -10,8 +10,30 @@ import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/jetbrains-mono/600.css";
+import {
+  PREVIEW_DESCRIPTION,
+  PREVIEW_IMAGE_ALT,
+  PREVIEW_IMAGE_FILE,
+  PREVIEW_IMAGE_HEIGHT,
+  PREVIEW_IMAGE_TYPE,
+  PREVIEW_IMAGE_WIDTH,
+  PREVIEW_LOCALE,
+  PREVIEW_OG_TYPE,
+  PREVIEW_TITLE,
+  PREVIEW_TWITTER_CARD,
+} from "../lib/link-preview";
+import { absoluteSiteUrl, resolveSiteOrigin } from "../lib/site-origin";
+import { resolveSitePath } from "../lib/site-path";
 
 const feedbackAction = `${import.meta.env.BASE_URL}api/feedback`;
+const siteOrigin = resolveSiteOrigin();
+const sitePath = resolveSitePath();
+const previewUrl = absoluteSiteUrl(siteOrigin, sitePath);
+const previewImageUrl = absoluteSiteUrl(
+  siteOrigin,
+  sitePath,
+  PREVIEW_IMAGE_FILE,
+);
 ---
 
 <!doctype html>
@@ -23,6 +45,21 @@ const feedbackAction = `${import.meta.env.BASE_URL}api/feedback`;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <title>Practice Hub · Bản phác thảo ý tưởng</title>
+    <meta name="description" content={PREVIEW_DESCRIPTION} />
+    <meta property="og:title" content={PREVIEW_TITLE} />
+    <meta property="og:description" content={PREVIEW_DESCRIPTION} />
+    <meta property="og:type" content={PREVIEW_OG_TYPE} />
+    <meta property="og:locale" content={PREVIEW_LOCALE} />
+    <meta property="og:url" content={previewUrl} />
+    <meta property="og:image" content={previewImageUrl} />
+    <meta property="og:image:width" content={PREVIEW_IMAGE_WIDTH} />
+    <meta property="og:image:height" content={PREVIEW_IMAGE_HEIGHT} />
+    <meta property="og:image:type" content={PREVIEW_IMAGE_TYPE} />
+    <meta property="og:image:alt" content={PREVIEW_IMAGE_ALT} />
+    <meta name="twitter:card" content={PREVIEW_TWITTER_CARD} />
+    <meta name="twitter:title" content={PREVIEW_TITLE} />
+    <meta name="twitter:description" content={PREVIEW_DESCRIPTION} />
+    <meta name="twitter:image" content={previewImageUrl} />
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
